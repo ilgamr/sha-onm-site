@@ -61,3 +61,27 @@ body{font-family:Manrope,Arial,Helvetica,sans-serif}.hero-image{position:absolut
 .header nav a[lang=zh]:hover{color:#9e6722}
 .mobile-nav a[lang=zh]{font-size:14px}
 @media(max-width:720px){.languages ul{grid-template-columns:repeat(3,1fr);row-gap:18px}}
+
+/* Clip the scalable O&M mark to the homepage text panel. */
+.hero > .hero-copy {
+  position: relative;
+  overflow: hidden;
+}
+.hero-mark {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: min(57%, 560px);
+  height: auto;
+  transform: translate(35%, 16%);
+  opacity: .045;
+  pointer-events: none;
+}
+@media (max-width: 1100px) {
+  .hero-mark { opacity: .035; }
+}
+@media (max-width: 480px) {
+  .hero-mark { transform: translate(43%, 18%); }
+}
