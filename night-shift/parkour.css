@@ -29,7 +29,28 @@ img{display:block}
 #toggle{display:none}
 #mobile{position:absolute;top:100%;left:0;right:0;background:white;padding:12px var(--edge) 22px;box-shadow:0 12px 20px #0002;flex-direction:column;gap:0;max-height:calc(100dvh - var(--head));overflow:auto;touch-action:pan-y}
 #mobile a{padding:12px 0}
-.hero{background:var(--navy);color:white;padding:0 3.35vw 0 var(--left);display:flex;justify-content:center;align-items:flex-start;flex-direction:column;position:relative}
+.hero{background:var(--navy);color:white;padding:0 3.35vw 0 var(--left);display:flex;justify-content:center;align-items:flex-start;flex-direction:column;position:relative;isolation:isolate;overflow:hidden}
+/* Match the homepage mark and keep the whole arc in short game panels. */
+.hero-mark {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: min(57%, 560px);
+  max-width: var(--copy, calc(100vh - var(--head) - var(--foot)));
+  height: auto;
+  stroke: none;
+  transform: translate(35%, 16%);
+  opacity: .045;
+  pointer-events: none;
+}
+@media (max-width: 1100px) {
+  .hero-mark { opacity: .035; }
+}
+@media (max-width: 480px) {
+  .hero-mark { transform: translate(43%, 18%); }
+}
 .eyebrow,.launch,.primary,#explore,.courses,.courses nav,.courses button,.tools,#showModel,.topLeft,#score,#keys{display:flex;align-items:center}
 .eyebrow,.courses p{gap:12px;font-size:12px;letter-spacing:.1em;font-weight:600;color:#d2dedf;text-transform:uppercase}
 .eyebrow i{background:var(--gold);width:26px;height:1px;display:inline-block}
