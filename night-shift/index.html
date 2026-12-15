@@ -1,116 +1,101 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#11282f">
-  <meta name="description" content="Night Shift — an after-hours crane game from Shanghai O&M. Steady the load, place six containers and send your ship to sea.">
-  <title>Night Shift — Shanghai O&M</title>
-  <link rel="icon" type="image/png" href="../assets/favicon.png">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="game.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11282f">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Race across container roofs or explore the docks with the Shanghai O&amp;M panda.">
+<title>Night Shift • Container Parkour | Shanghai O&amp;M</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="parkour.css">
+<script defer src="assets/three.min.js"></script>
+<script defer src="assets/sky.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="assets/badge.js"></script>
+<script defer src="panda.js"></script>
+<script defer src="dock.js"></script>
+<script defer src="port.js"></script>
+<script defer src="game.js"></script>
 </head>
 <body>
-  <main class="app" id="app">
-    <header class="masthead">
-      <a class="brand" href="../index.html" aria-label="Shanghai O&M — back to the website">
-        <img class="brand-logo" src="../assets/favicon.png" width="48" height="48" alt="">
-        <span class="brand-name">Shanghai O&amp;M Equipment Co., Ltd.</span>
-      </a>
-      <div class="header-actions">
-        <select class="language-select" id="language" aria-label="Language" dir="ltr">
-          <option value="en" lang="en" selected>English</option>
-          <option value="ru" lang="ru">Русский</option>
-          <option value="zh" lang="zh-Hans">中文</option>
-          <option value="ar" lang="ar" dir="rtl">العربية</option>
-        </select>
-        <button class="icon-button" id="sound" aria-pressed="false" title="Enable sound" aria-label="Enable sound"><span id="soundIcon" aria-hidden="true">♪</span><span class="mute-line" id="muteLine"></span></button>
-        <button class="icon-button" id="help" title="How to play" aria-label="How to play"><span aria-hidden="true">?</span></button>
-        <button class="icon-button fullscreen" id="fullscreen" title="Full screen" aria-label="Full screen"><span aria-hidden="true">⛶</span></button>
-      </div>
+<main id="app" data-mode="home" data-stage="0">
+  <canvas id="view" aria-label="Shanghai container parkour"></canvas>
+  <div class="shade"></div>
+  <div id="home">
+    <header class="site-header">
+      <a class="brand" href="../dist/index.html" id="site"><img src="assets/logo.png" width="48" height="48" alt=""><span>Shanghai O&amp;M Equipment Co., Ltd.</span></a>
+      <nav aria-label="Main navigation"><a href="../dist/index.html#expertise">Expertise</a><a href="../dist/index.html#approach">Our approach</a><a href="../dist/index.html#about">Company</a><a href="../dist/projects/index.html">Projects</a><a href="../dist/cn/index.html" lang="zh">中文 · 供应商合作</a></nav>
+      <a class="contact" href="../dist/index.html#contact">Discuss your project <span aria-hidden="true">↗</span></a>
+      <button id="toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><i></i><i></i></button>
+      <nav id="mobile" hidden><a href="../dist/index.html#expertise">Expertise</a><a href="../dist/index.html#approach">Our approach</a><a href="../dist/index.html#about">Company</a><a href="../dist/projects/index.html">Projects</a><a href="../dist/cn/index.html" lang="zh">中文 · 供应商合作</a><a href="../dist/index.html#contact">Discuss your project</a></nav>
     </header>
-
-    <section class="game-shell" aria-label="Night Shift" id="gameShell">
-      <div class="hud" id="hud">
-        <div class="hud-title"><span class="tiny-label">NIGHT SHIFT</span><span class="shift-label" data-i18n="berth">BERTH 07</span></div>
-        <div class="metrics">
-          <div class="metric"><span class="tiny-label" data-i18n="time">TIME LEFT</span><strong id="timeValue">01:30</strong></div>
-          <div class="metric"><span class="tiny-label" data-i18n="loaded">ON BOARD</span><strong><span id="loadedValue">0</span><span class="muted"> / 6</span></strong></div>
-          <div class="metric score-metric"><span class="tiny-label" data-i18n="score">SCORE</span><strong id="scoreValue">0000</strong></div>
-        </div>
-        <button id="pause" class="icon-button pause-button" title="Pause" aria-label="Pause" disabled><span aria-hidden="true">Ⅱ</span></button>
+    <div class="hero">
+      <div class="eyebrow"><i></i> SHANGHAI, CHINA &nbsp;·&nbsp; AFTER HOURS</div>
+      <h1>Night <em>Shift.</em></h1>
+      <p id="intro"></p>
+      <div class="launch">
+        <button id="start" class="primary"><span data-msg="play"></span><b>↗</b></button>
+        <button id="explore"><span></span><b>→</b></button>
       </div>
-
-      <div class="stage" id="stage">
-        <canvas id="sea" width="1280" height="720" tabindex="0" aria-label="Game field. Arrow keys or WASD: crane and cable. Space: release load. P: pause.">This game requires a browser with Canvas 2D support.</canvas>
-        <div class="start-panel" id="startPanel">
-          <p class="eyebrow"><span></span> SHANGHAI · 23:40</p>
-          <h1>Night<br><em>shift.</em></h1>
-          <p class="intro" data-i18n="intro">The port never sleeps.<br>Six containers. One steady hand.</p>
-          <div class="start-actions">
-            <button class="primary-button" id="start"><span data-i18n="start">Start your shift</span><span aria-hidden="true">↗</span></button>
-            <button class="practice-button" id="practice" data-i18n="practice">Practice without a timer</button>
-          </div>
-          <p class="start-note" data-i18n="startNote">90 seconds · keyboard or on-screen controls</p>
-        </div>
-        <div class="scene-caption" id="sceneCaption"><span>31°13′ N &nbsp; 121°28′ E</span><span data-i18n="tagline">PRECISION AFTER DARK.</span></div>
-        <div class="play-hint" id="playHint" hidden><span class="hint-dot"></span><span id="hintText"></span></div>
-        <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-        <div class="overlay" id="pauseOverlay" hidden>
-          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
-            <p class="eyebrow" data-i18n="hold">CRANE ON STANDBY</p>
-            <h2 id="pauseTitle" data-i18n="pauseTitle">The port can wait.</h2>
-            <p data-i18n="pauseText">The clock is stopped. Carry on when you’re ready.</p>
-            <button class="primary-button" id="resume"><span data-i18n="resume">Resume shift</span><span aria-hidden="true">↗</span></button>
-            <button class="practice-button" id="restartPause" data-i18n="restart">Start over</button>
-          </div>
-        </div>
-
-        <div class="overlay" id="helpOverlay" hidden>
-          <div class="dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-            <p class="eyebrow" data-i18n="briefing">YOUR 20-SECOND BRIEFING</p>
-            <h2 id="helpTitle" data-i18n="helpTitle">Steady. Precise. On board.</h2>
-            <ol class="help-steps">
-              <li><span class="step-number">01</span><p data-i18n="help1">Move the load above an empty outlined bay. Use ← → or A / D to move the crane.</p></li>
-              <li><span class="step-number">02</span><p data-i18n="help2">Let the swing settle. Lower the container close to the deck with ↓ / S. Raise it with ↑ / W.</p></li>
-              <li><span class="step-number">03</span><p data-i18n="help3">Press Space to release. Low height and low speed earn more points. The next load is picked up automatically.</p></li>
-            </ol>
-            <div class="help-tip" data-i18n="helpTip">Fill the lower bays first. Each container can support one more. A green hint means it’s a good time to release.</div>
-            <button class="primary-button" id="closeHelp"><span data-i18n="understood">Ready to go</span><span aria-hidden="true">↗</span></button>
-          </div>
-        </div>
-
-        <div class="overlay" id="endOverlay" hidden>
-          <div class="dialog result-dialog" role="dialog" aria-modal="true" aria-labelledby="endTitle">
-            <p class="eyebrow" id="endEyebrow"></p>
-            <h2 id="endTitle"></h2>
-            <p id="endDescription"></p>
-            <div class="result-score"><strong id="endScore">0</strong><span data-i18n="points">POINTS THIS SHIFT</span></div>
-            <div class="result-details"><span id="endLoaded"></span><span id="endBest"></span></div>
-            <div class="lesson"><span class="tiny-label" data-i18n="lessonTitle">TAKE THIS WITH YOU</span><p data-i18n="lesson">A longer cable gives the load a slower swing. Braking gently and early helps you place it more precisely.</p></div>
-            <button class="primary-button" id="again"><span data-i18n="again">One more shift</span><span aria-hidden="true">↗</span></button>
-            <button class="practice-button" id="home" data-i18n="home">Back to the port</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="control-desk">
-        <div class="keyboard-guide"><span><kbd>←</kbd><kbd>→</kbd> <span data-i18n="move">move</span></span><span><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="rope">cable</span></span><span><kbd class="space-key">SPACE</kbd> <span data-i18n="release">release</span></span></div>
-        <div class="touch-controls" aria-label="Game controls">
-          <button class="control-key" data-key="ArrowLeft" aria-label="Move crane left">←</button>
-          <button class="control-key" data-key="ArrowRight" aria-label="Move crane right">→</button>
-          <span class="control-divider"></span>
-          <button class="control-key" data-key="ArrowUp" aria-label="Raise load">↑</button>
-          <button class="control-key" data-key="ArrowDown" aria-label="Lower load">↓</button>
-          <button class="control-key drop-key" id="drop" data-i18n="drop">RELEASE</button>
-        </div>
-        <div class="desk-note"><span class="tiny-label" data-i18n="best">PERSONAL BEST</span><strong id="bestValue">—</strong></div>
-      </div>
+      <div class="best" id="best"></div>
+    </div>
+    <div class="visual" id="studio">
+      <div class="still"><img id="heroPanda" src="assets/panda-port.webp" alt="O&amp;M panda running across a shipping container at the Shanghai docks"></div>
+      <button id="showModel" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>3D</span></button>
+    </div>
+    <div class="courses">
+      <p><span data-msg="practice"></span></p>
+      <nav>
+        <button data-go="0"><em>01</em><span>Container Run</span><b>↗</b></button>
+        <button data-go="1"><em>02</em><span>Dock Maze</span><b>↗</b></button>
+        <button data-go="2"><em>03</em><span>Sky Hook</span><b>↗</b></button>
+      </nav>
+    </div>
+  </div>
+  <div class="tools">
+    <select id="lang" aria-label="Language" dir="ltr"><option value="en">EN</option><option value="ru">RU</option><option value="zh">中文</option><option value="ar">عربي</option></select>
+    <button id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 9 6 6m0-6-6 6"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+    <button id="help" aria-label="Help">?</button>
+    <button id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16M16 4v16"/></svg></button>
+  </div>
+  <div id="hud">
+    <div class="topLeft"><img src="assets/logo.png" width="38" height="38" alt="O&amp;M"><div><strong>Night Shift.</strong><small id="stage"></small></div></div>
+    <div id="timebox"><div id="clock">00:00.00</div><div id="progress"></div></div>
+    <div id="score"><svg viewBox="0 0 32 32"><path d="M1 16 8 3h16l7 13-7 13H8Z M10 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0" fill-rule="evenodd" fill="#d9ac69" stroke="#956728"/></svg><b id="nuts"></b></div>
+    <div id="dockHud">
+      <div id="mission"></div>
+      <div id="mapBox"><canvas id="map" width="336" height="244"></canvas><div id="objective"></div></div>
+      <button id="backUp"></button>
+      <button id="lens" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button id="use" hidden></button>
+    </div>
+    <div id="hint"></div>
+    <div id="toast" role="status"></div>
+    <div id="swing"><div></div><i></i></div>
+    <div id="keys"></div>
+    <div id="touch">
+      <div id="stick"><span>▲</span><span>▶</span><span>▼</span><span>◀</span><i></i></div>
+      <button id="hook" data-msg="hook"></button>
+      <button id="jump" data-msg="jump"></button>
+    </div>
+  </div>
+  <div id="veil" hidden>
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="headline">
+      <div class="eyebrow"><i></i><span id="overline"></span></div>
+      <h2 id="headline"></h2>
+      <div id="medals" hidden dir="ltr"><span>★</span><span>★</span><span>★</span></div>
+      <div id="info"></div>
+      <div id="splits" hidden dir="ltr"></div>
+      <button id="proceed" class="primary"></button>
+      <button id="restart" class="secondary" data-msg="restart"></button>
+      <button id="menu" class="secondary" data-msg="menu"></button>
+      <a href="classic.html" id="classic" hidden>Night Shift Classic ↗</a>
     </section>
-    <footer><span data-i18n="footer">A little night shift. An eye for every detail.</span><span>SHANGHAI O&M <span class="footer-separator">/</span> AFTER HOURS · 01</span></footer>
-    <noscript><p class="noscript">Enable JavaScript in your browser to play.</p></noscript>
-  </main>
-</body>
-</html>
+  </div>
+  <div id="blackout"></div>
+  <div id="error" hidden>WebGL is unavailable. <a href="classic.html">Play the classic game →</a></div>
+  <noscript>Please enable JavaScript to play.</noscript>
+</main>
+</body></html>
