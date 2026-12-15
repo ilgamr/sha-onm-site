@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11282f">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Race across container roofs or explore the docks with the Shanghai O&amp;M panda.">
+<title>Night Shift • Container Parkour | Shanghai O&amp;M</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="parkour.css">
+<script defer src="assets/three.min.js"></script>
+<script defer src="assets/sky.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="assets/badge.js"></script>
+<script defer src="panda.js"></script>
+<script defer src="dock.js"></script>
+<script defer src="port.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main id="app" data-mode="home" data-stage="0">
+  <canvas id="view" aria-label="Shanghai container parkour"></canvas>
+  <div class="shade"></div>
+  <div id="home">
+    <header class="site-header">
+      <a class="brand" href="../dist/index.html" id="site"><img src="assets/logo.png" width="48" height="48" alt=""><span>Shanghai O&amp;M Equipment Co., Ltd.</span></a>
+      <nav aria-label="Main navigation"><a href="../dist/index.html#expertise">Expertise</a><a href="../dist/index.html#approach">Our approach</a><a href="../dist/index.html#about">Company</a><a href="../dist/projects/index.html">Projects</a><a href="../dist/cn/index.html" lang="zh">中文 · 供应商合作</a></nav>
+      <a class="contact" href="../dist/index.html#contact">Discuss your project <span aria-hidden="true">↗</span></a>
+      <button id="toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><i></i><i></i></button>
+      <nav id="mobile" hidden><a href="../dist/index.html#expertise">Expertise</a><a href="../dist/index.html#approach">Our approach</a><a href="../dist/index.html#about">Company</a><a href="../dist/projects/index.html">Projects</a><a href="../dist/cn/index.html" lang="zh">中文 · 供应商合作</a><a href="../dist/index.html#contact">Discuss your project</a></nav>
+    </header>
+    <div class="hero">
+      <div class="eyebrow"><i></i> SHANGHAI, CHINA &nbsp;·&nbsp; AFTER HOURS</div>
+      <h1>Night <em>Shift.</em></h1>
+      <p id="intro"></p>
+      <div class="launch">
+        <button id="start" class="primary"><span data-msg="play"></span><b>↗</b></button>
+        <button id="explore"><span></span><b>→</b></button>
+      </div>
+      <div class="best" id="best"></div>
+    </div>
+    <div class="visual" id="studio">
+      <div class="still"><img id="heroPanda" src="assets/panda-port.webp" alt="O&amp;M panda running across a shipping container at the Shanghai docks"></div>
+      <button id="showModel" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span>3D</span></button>
+    </div>
+    <div class="courses">
+      <p><span data-msg="practice"></span></p>
+      <nav>
+        <button data-go="0"><em>01</em><span>Container Run</span><b>↗</b></button>
+        <button data-go="1"><em>02</em><span>Dock Maze</span><b>↗</b></button>
+        <button data-go="2"><em>03</em><span>Sky Hook</span><b>↗</b></button>
+      </nav>
+    </div>
+  </div>
+  <div class="tools">
+    <select id="lang" aria-label="Language" dir="ltr"><option value="en">EN</option><option value="ru">RU</option><option value="zh">中文</option><option value="ar">عربي</option></select>
+    <button id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 9 6 6m0-6-6 6"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+    <button id="help" aria-label="Help">?</button>
+    <button id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16M16 4v16"/></svg></button>
+  </div>
+  <div id="hud">
+    <div class="topLeft"><img src="assets/logo.png" width="38" height="38" alt="O&amp;M"><div><strong>Night Shift.</strong><small id="stage"></small></div></div>
+    <div id="timebox"><div id="clock">00:00.00</div><div id="progress"></div></div>
+    <div id="score"><svg viewBox="0 0 32 32"><path d="M1 16 8 3h16l7 13-7 13H8Z M10 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0" fill-rule="evenodd" fill="#d9ac69" stroke="#956728"/></svg><b id="nuts"></b></div>
+    <div id="dockHud">
+      <div id="mission"></div>
+      <div id="mapBox"><canvas id="map" width="336" height="244"></canvas><div id="objective"></div></div>
+      <button id="backUp"></button>
+      <button id="lens" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button id="use" hidden></button>
+    </div>
+    <div id="hint"></div>
+    <div id="toast" role="status"></div>
+    <div id="swing"><div></div><i></i></div>
+    <div id="keys"></div>
+    <div id="touch">
+      <div id="stick"><span>▲</span><span>▶</span><span>▼</span><span>◀</span><i></i></div>
+      <button id="hook" data-msg="hook"></button>
+      <button id="jump" data-msg="jump"></button>
+    </div>
+  </div>
+  <div id="veil" hidden>
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="headline">
+      <div class="eyebrow"><i></i><span id="overline"></span></div>
+      <h2 id="headline"></h2>
+      <div id="medals" hidden dir="ltr"><span>★</span><span>★</span><span>★</span></div>
+      <div id="info"></div>
+      <div id="splits" hidden dir="ltr"></div>
+      <button id="proceed" class="primary"></button>
+      <button id="restart" class="secondary" data-msg="restart"></button>
+      <button id="menu" class="secondary" data-msg="menu"></button>
+      <a href="classic.html" id="classic" hidden>Night Shift Classic ↗</a>
+    </section>
+  </div>
+  <div id="blackout"></div>
+  <div id="error" hidden>WebGL is unavailable. <a href="classic.html">Play the classic game →</a></div>
+  <noscript>Please enable JavaScript to play.</noscript>
+</main>
+</body></html>

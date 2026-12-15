@@ -106,6 +106,17 @@ go(5,-12);use('exit');go(8,-14);use('berth');
 go(6,-28);
 for(const b of d.buoys)go(b.x,b.z);
 assert.equal(d.beacons,5);assert(log.includes('regatta'));
+// Complete the entire buoy route first, then leave and sail back manually.
+go(8,-34);go(8,-47);
+for(let i=0;i<400&&!d.sea.active;i++)q.update({z:-1});
+assert(d.sea.active&&d.beacons===5);
+tick(108,{z:1});assert.equal(d.sea.speed,0);
+for(let i=0;i<225&&d.angle>.008;i++)q.update({x:1});
+assert(Math.abs(d.angle)<.014);
+for(let i=0;i<280&&d.sea.active;i++)q.update({z:-1});
+assert(!d.sea.active&&d.mode==='boat'&&log.includes('inbound'));
+tick(294,{z:-1});
+assert(q.p.z>-53&&q.p.z< -26);assert(d.beacons===5&&d.delivered===3);
 use('moor');go(9,-10);go(9,0);go(14,0);use('switch');assert.equal(d.lit,false);
 go(6,5);use('lift');tick(165);assert(q.port&&q.p.y>10);use('down');tick(165);assert.equal(q.p.y,0);q.resume();
 const h=ShiftSim.create(0);
@@ -118,3 +129,41 @@ assert.equal(ShiftSim.create(2,()=>{},d).dock.delivered,3);
 assert.equal(ShiftSim.create(1).dock.delivered,0);
 console.log('OK: free walk, driving, 3 deliveries, 5 buoys, launch, lights, lift and shared progress.');
 
+// The launch must enter through the gap, even before collecting any buoys.
+// Steer with the same inputs as the real keyboard, including a powered jump.
+function oceanTrial(boost){
+  const events=[],game=ShiftSim.create(0,event=>events.push(event)),d=game.dock,p=game.p;
+  const step=(n,input)=>{for(let i=0;i<n;i++)game.update(input)};
+  game.enterPort(true);
+  Object.assign(p,d.places.berth);game.update({use:true});assert.equal(d.mode,'boat');
+  p.x=-22;step(460,{z:-1});assert(!d.sea.active&&p.z>=ShiftSim.channel.inner);
+  Object.assign(p,{x:8,z:-21,vx:0,vz:0});
+  for(let i=0;i<760&&!d.sea.active;i++)game.update({z:-1});
+  let sea=d.sea;assert(sea.active);assert(d.beacons<5);assert.equal(game.time,0);
+  step(135,{z:-1});const throttle=sea.throttle;
+  step(70,{});assert.equal(sea.throttle,throttle);
+  step(210,{z:1});assert.equal(sea.speed,0);
+  step(120,{x:1});assert(d.angle<Math.PI-1);
+  game.update({retry:true});sea=d.sea;
+  let height=0,peak=0;
+  for(let i=0;i<6600&&!sea.result;i++){
+    const next=sea.ships[sea.passed],yaw=Math.PI-d.angle;
+    const desired=Math.atan2(next.gx-p.x,Math.max(36,p.z-next.z-45)*.4);
+    const turn=Math.abs(desired-yaw)<.008?0:Math.sign(desired-yaw);
+    game.update({x:turn,z:-1,boost});
+    height=Math.max(height,sea.air);peak=Math.max(peak,sea.speed);
+    assert(Number.isFinite(p.x+p.y+p.z+sea.roll+sea.pitch));
+  }
+  assert(height>1.4&&peak>42&&sea.result>10&&sea.passed===3);
+  for(const ev of ['ocean','ramp','splash','transfer','convoy'])assert(events.includes(ev));
+  const score=sea.result;step(60,{});assert.equal(sea.time,score);assert.equal(game.time,0);
+  game.update({retry:true});sea=d.sea;assert.equal(sea.passed,0);assert(!sea.ramps[0].used);
+  const ship=sea.ships[0];p.x=ship.x;p.z=ship.z;game.update();
+  assert(Math.abs(p.x-ship.x)>ship.width*.5&&events.includes('fender'));
+  game.update({retry:true});d.angle=0;step(8,{z:-1});assert(!d.sea.active&&events.includes('inbound'));
+  game.update({use:true});assert.equal(d.mode,'walk');assert.equal(p.x,d.places.berth.x);
+  return score;
+}
+const cruising=oceanTrial(false),boosted=oceanTrial(true);
+assert(boosted<cruising);
+console.log('OK: fairway, throttle, drift, breakwater, spray, jumps, convoy, restart and return.',cruising.toFixed(2),boosted.toFixed(2));

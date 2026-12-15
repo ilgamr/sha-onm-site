@@ -83,17 +83,38 @@ root.Harbor=function(canvas){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.075,310);
   const skyMap=new T.TextureLoader().load(root.SHANGHAI,()=>{canvas.parentElement.dataset.dirty='1'});
   skyMap.minFilter=T.LinearFilter;skyMap.generateMipmaps=false;
+  // Two seamless, independent noise channels for the cloud banks and wavelets.
+  const ripples=texture(256,256,(ctx,w,h)=>{
+    const image=ctx.createImageData(w,h),data=image.data,rng=random(7459);
+    for(let i=0;i<w*h;i++)data[i*4+3]=255;
+    for(let channel=0;channel<2;channel++){
+      const levels=[8,16,32,64,128].map(n=>({n,samples:Float32Array.from({length:n*n},rng)}));
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        let a=0,weight=.49;
+        for(const {n,samples} of levels){
+          const u=x*n/w,v=y*n/h,i=Math.floor(u),j=Math.floor(v);
+          const f=(u-i)**2*(3-2*(u-i)),g=(v-j)**2*(3-2*(v-j));
+          const l=j*n,k=(j+1)%n*n,r=(i+1)%n;
+          const p=samples[l+i]*(1-f)+samples[l+r]*f,q=samples[k+i]*(1-f)+samples[k+r]*f;
+          a+=weight*((1-g)*p+g*q-.5);weight*=.566;
+        }
+        data[4*(x+y*w)+channel]=128+a*376;
+      }
+    }
+    ctx.putImageData(image,0,0);
+  });
+  ripples.colorSpace=T.NoColorSpace;ripples.wrapS=ripples.wrapT=T.RepeatWrapping;
   const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     depthTest:false,depthWrite:false,
-    uniforms:{img:{value:skyMap},phase:{value:0},ratio:{value:1},aspect:{value:1},shore:{value:.4},mode:{value:0},pan:{value:0}},
+    uniforms:{img:{value:skyMap},noiseTex:{value:ripples},horizon:{value:new T.Vector4()},phase:{value:0},ratio:{value:1},aspect:{value:1},shore:{value:.4},mode:{value:0},pan:{value:0}},
     vertexShader:'varying vec2 tc; void main(){tc=uv; gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader:[
-      'varying vec2 tc; uniform sampler2D img; uniform float phase,aspect,shore,mode,pan;',
+      'varying vec2 tc; uniform sampler2D img,noiseTex; uniform vec4 horizon; uniform float phase,aspect,shore,mode,pan;',
       'void main(){',
       'float y=1.-tc.y;float x=tc.x-.5;float top=(shore-y);',
       'float u=.48+pan+x*clamp(aspect*.50,.54,.98);',
       'float v=.433+top*min(.558/shore,1.28);',
-      'if(mode<0.){u=.29+x*clamp(aspect*.47,.275,.80);v=.433+top*1.26;}',
+      'if(mode<0.){u=.212+(x+.387)*clamp(aspect*.47,.275,.81);v=.433+top*.92;}',
       'if(mode==2.){u=.35+pan+x*clamp(aspect*.40,.32,.75);}',
       'float w=max(0.,-top);',
       'if(w>0.){',
@@ -101,12 +122,38 @@ root.Harbor=function(canvas){
       'v=.432-w*.84+waves*.002;u+=waves*(.0005+w*.009);',
       '}',
       'vec3 c=texture2D(img,vec2(clamp(u,.001,.999),max(.01,abs(v)))).rgb;',
+      'if(mode<0.){',
+      '  vec2 uv=clamp(vec2(u,v),vec2(.001),vec2(.999));',
+      '  vec2 dx=vec2(.00195,.0025);vec2 dy=vec2(.001,-.0049);',
+      '  c=(c+texture2D(img,uv+dx).rgb+texture2D(img,uv-dx).rgb+texture2D(img,uv+dy).rgb+texture2D(img,uv-dy).rgb)*.2;',
+      '  float haze=exp(-38.*(top-.135)*(top-.135));',
+      '  c=mix(c*vec3(.96,.81,.72),vec3(.19,.31,.40),.28);',
+      '  c+=vec3(.235,.108,.031)*haze;',
+      '}',
       'c=mix(c*vec3(.90,.94,.99),vec3(.04,.15,.23),.72*smoothstep(.0,.61,w));',
       'if(mode==1.) c=mix(c*vec3(1.25,1.09,.91),vec3(1.,.69,.48),.24*(1.-w));',
       'if(mode==2.) c=c*vec3(.73,.63,.81)+vec3(.055,.0,.09);',
       'if(mode>=3.) c=mix(c,c*vec3(.66,.83,.96),.37);',
       'if(mode>3.) c*=vec3(.41,.54,.72);',
       'c*=1.-.48*max(0.,top*.83)-.48*x*x;',
+      'if(horizon.w>0.){',
+      '  vec2 pixel=(tc*2.-1.)*vec2(aspect,1.)*horizon.x;',
+      '  float yaw=horizon.y; float tilt=horizon.z;',
+      '  float pz=cos(tilt)+pixel.y*sin(tilt);',
+      '  vec3 ray=normalize(vec3(cos(yaw)*pixel.x-sin(yaw)*pz,cos(tilt)*pixel.y-sin(tilt),-cos(yaw)*pz-sin(yaw)*pixel.x));',
+      '  vec3 sunDir=normalize(vec3(.338,.143,-1.));',
+      '  float sunDot=max(0.,dot(ray,sunDir));',
+      '  float h=max(0.,ray.y);',
+      '  vec3 atm=mix(vec3(.99,.614,.392),vec3(.145,.324,.538),smoothstep(.02,.53,h));',
+      '  atm=mix(vec3(.69,.67,.703),atm,smoothstep(.0,.063,h));',
+      '  vec2 cloudUV=ray.xz*.107/(h+.069)+vec2(phase*.00076,.26);',
+      '  float clouds=texture2D(noiseTex,cloudUV).r*.76+texture2D(noiseTex,cloudUV*2.68).g*.24;',
+      '  float density=smoothstep(.49,.79,clouds)*smoothstep(.014,.1,h);',
+      '  atm=mix(atm,mix(vec3(1.,.75,.635),vec3(.485,.535,.648),smoothstep(.14,.54,h)),density*.77);',
+      '  atm+=vec3(.282,.154,.058)*pow(sunDot,14.)+vec3(.42,.329,.23)*pow(sunDot,318.);',
+      '  atm=mix(atm,vec3(1.,.972,.819),smoothstep(.99928,.99939,sunDot));',
+      '  c=mix(c,atm,horizon.w);',
+      '}',
       'gl_FragColor=vec4(c,1.);}'
     ].join('\n')
   }));
@@ -441,7 +488,7 @@ root.Harbor=function(canvas){
       flush(showcase);
       env=old;
     }
-    if(!docks)docks=root.buildQuay(T,g.dock,{scene,box,beam,pack,flush,steel,flat,plane,cyl,drawCrate,gantry,lamp,dec,texture});
+    if(!docks)docks=root.buildQuay(T,g.dock,{scene,box,beam,pack,flush,steel,flat,plane,cyl,drawCrate,gantry,lamp,dec,texture,ripples,cube,badge:stencil});
     lookX=g.p.x;lookZ=g.p.z;smoothedY=g.p.y;impact=0;animTime=0;
   }
   function burst(n,c,x,y,z,v=1){
@@ -451,7 +498,7 @@ root.Harbor=function(canvas){
     fx=fx.slice(-88);
   }
   function event(type){
-    if(['nut','perfect','delivery','buoy','finish'].includes(type))model.cheer();
+    if(['nut','perfect','delivery','buoy','finish','transfer','convoy'].includes(type))model.cheer();
     const p=game.p;
     if(type==='land'||type==='gate'){
       impact=.1;model.land();burst(8,0xf8d398,p.x,p.y+.04,p.z,.55);
@@ -460,7 +507,8 @@ root.Harbor=function(canvas){
     if(type==='nut'||type==='finish')burst(22,warm,p.x,p.y+.8,p.z);
     if(type==='latch'||type==='perfect')burst(12,cold,p.x,p.y+1,p.z);
     if(['buoy','delivery','pickup','regatta','manifest','lightsOn'].includes(type))burst(type==='regatta'||type==='manifest'?78:24,warm,p.x,p.y+1,p.z,1.3);
-    if(type==='spawn'||type==='dock'||type==='berth'||type==='moor'){lookX=p.x;lookZ=p.z;smoothedY=p.y;fx=[]}
+    if(type==='transfer'||type==='convoy')burst(type==='convoy'?84:40,warm,p.x,p.y+1.6,p.z,2.3);
+    if(type==='spawn'||type==='ocean'||type==='dock'||type==='berth'||type==='moor'){lookX=p.x;lookZ=p.z;smoothedY=p.y;fx=[]}
   }
   function frame(dt,display,freeze=false){
     if(!game||!W)return;
@@ -469,10 +517,15 @@ root.Harbor=function(canvas){
     const {stage:s,p,pads,port,dock}=game,aspect=W/H,exploring=port&&!display;
     docks.yard.visible=exploring;
     env.visible=!display&&!port;showcase.visible=display;
-    const dim=exploring&&!dock.lit;
+    const sea=exploring&&dock.mode==='boat'?ShiftSim.exposure(p.z):0;
+    const dim=exploring&&!dock.lit&&sea<.5;
+    camera.far=sea>0?780:310;
+    uniforms.horizon.value.w=0;
+    scene.fog.density=.013-sea*.00854;
     sun.intensity=dim?.56:exploring?1.72:s===1?2.5:1.95;
     ambient.intensity=dim?1.0:1.61;rim.intensity=dim?1.16:2.1;
     scene.fog.color.set(exploring?(dim?0x142941:0x34516b):[0x293f70,0x80708a,0x2f2658][s]);
+    if(sea>0)scene.fog.color.lerp(cc.set(0xb0abb3),sea);
     uniforms.mode.value=display?-1:exploring?(dim?4:3):s;
     const portrait=aspect<.88,side=s===2,drone=s===1;
     const breathe=Math.sin(elapsed*.8);
@@ -488,20 +541,51 @@ root.Harbor=function(canvas){
     camera.clearViewOffset();
     const cam=camera.position;
     if(display){
-      camera.fov=43;
-      cam.set(.22+breathe*.18,1.55,p.z+Math.max(3.82,2.73/aspect));
-      camera.lookAt(0,1.02,p.z);
+      // Longer lens for the mascot turntable. Match the running pose on the cover.
+      camera.fov=17;
+      cam.set(.014+breathe*.021,1.24,p.z+Math.max(8.12,6.88/aspect));
+      camera.lookAt(0,1.102,p.z);
       
       uniforms.shore.value=portrait?.53:.56;
     }else if(exploring){
-      const ride=dock.mode!=='walk',r=(portrait?8.2:6.8)*(ride?1.5:1)*dock.zoom;
-      camera.fov=portrait?62:54;
-      const sn=Math.sin(dock.turn),cs=Math.cos(dock.turn),vertical=dock.zoom<.8?.21:ride?.498:.426;
-      cam.set(lookX+sn*r,yy+1.15+vertical*r,lookZ+cs*r);
-      const lead=dock.zoom<.8?.1:ride?1.35:.93;
-      camera.lookAt(lookX-sn*lead,yy+1.09,lookZ-cs*lead);
+      const ride=dock.mode!=='walk',sailing=dock.mode==='boat',v=dock.sea;
+      const sn=Math.sin(dock.turn),cs=Math.cos(dock.turn);
+      if(sailing){
+        const ratio=v.speed/46,r=(portrait?13.52:10.76)*dock.zoom;
+        const choppy=reducedMotion.matches?0:1;
+        camera.fov=(portrait?64:54)+ratio*9*choppy;
+        // Follow the actual keel in XZ. Smoothing absolute position at 46 m/s
+        // costs metres of lag and hides the boat during a turn.
+        const seaView=sea;
+        const lead=(1-seaView)*1.4+seaView*(4.55+2.4*ratio);
+        const height=1.36+r*(dock.zoom<.8?.275:.495-.169*seaView);
+        const bounce=yy*.62+v.air*.115;
+        cam.set(p.x+sn*r,height+bounce,p.z+cs*r);
+        // When looking back across a ship, slide along the side of its hull.
+        // Keeping the launch in sight takes priority over the camera boom.
+        if(v.active)for(const ship of v.ships){
+          const dx=p.x-ship.x,dz=p.z-ship.z,b=ship.width*.5+1.2,l=ship.length*.5+1.15;
+          if(Math.abs(dx)>r+b||Math.abs(dz)>r+l)continue;
+          if(Math.abs(dx)>=b&&Math.abs(dz)<l&&dx*(cam.x-ship.x)<b*Math.abs(dx)){
+            cam.x=ship.x+Math.sign(dx)*b;
+          }else if(Math.abs(dz)>=l&&Math.abs(dx)<b&&dz*(cam.z-ship.z)<l*Math.abs(dz)){
+            cam.z=ship.z+Math.sign(dz)*l;
+          }
+        }
+        const aimY=.795+bounce,ax=p.x-(cam.x-p.x)*lead/r,az=p.z-(cam.z-p.z)*lead/r;
+        const sx=cam.x-ax,sz=cam.z-az;
+        camera.lookAt(ax,aimY,az);
+        uniforms.horizon.value.set(Math.tan(camera.fov*PI/360),Math.atan2(sx,sz),Math.atan2(cam.y-aimY,Math.hypot(sx,sz)),seaView);
+      }else{
+        const r=(portrait?8.2:6.8)*(ride?1.5:1)*dock.zoom;
+        camera.fov=portrait?62:54;
+        const vertical=dock.zoom<.8?.21:ride?.498:.426;
+        cam.set(lookX+sn*r,yy+1.15+vertical*r,lookZ+cs*r);
+        const lead=dock.zoom<.8?.1:ride?1.35:.93;
+        camera.lookAt(lookX-sn*lead,yy+1.09,lookZ-cs*lead);
+      }
       uniforms.shore.value=dock.zoom<.8?.385:.25;
-      docks.update(p,dock,cam,dt);
+      docks.update(p,dock,cam,dt,quality<.8);
     }else if(side){
       camera.fov=53;
       const z=clamp(21/aspect,13.6,37);
@@ -527,6 +611,8 @@ root.Harbor=function(canvas){
     const waiting=!display&&!port&&!s&&!game.started&&!reducedMotion.matches;
     const close=quality>.79&&(display||exploring||s===0);
     model.pose(p,animTime,dt,display,seat,close,waiting,exploring?dock:null);
+    const tilt=seat==='boat'&&!reducedMotion.matches;
+    model.body.rotation.set(tilt?dock.sea.pitch:0,model.body.rotation.y,tilt?dock.sea.roll||0:0,'YXZ');
     for(const {a,holder} of moving)holder.position.set(a.x,0,a.z);
     for(const {mark,a} of anchors){
       mark.scale.setScalar((1+Math.sin(elapsed*6)*.11)*(game.anchor===a?1.5:1));
@@ -547,7 +633,7 @@ root.Harbor=function(canvas){
     for(const a of pads)if(a.y<=p.y+.05&&Math.abs(p.x-a.x)<a.w/2&&Math.abs(p.z-a.z)<a.d/2)floor=Math.max(floor,a.y);
     if(exploring)floor=dock.lift?p.y+.05:ShiftSim.groundAt(dock,p.x,p.z,.35);
     shadow.visible=!seat&&floor>-30;
-    shadow.position.set(p.x,floor+.06,p.z);shadow.scale.set(1.65,.99,1);shadow.material.opacity=clamp(.96-(p.y-floor)*.16,.36,.96);
+    shadow.position.set(p.x+(display?.126:0),floor+(display?.023:.06),p.z);shadow.scale.set(display?1.31:1.65,display?.86:.99,1);shadow.material.opacity=clamp(.96-(p.y-floor)*.16,.36,.96);
     cue.visible=false;
     if(!display&&!exploring&&!game.respawn&&!game.ended&&p.ground>=0){
       const a=pads[p.ground],b=pads[a.next];

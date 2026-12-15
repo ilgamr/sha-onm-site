@@ -197,24 +197,159 @@ root.buildQuay=function(T,d,kit){
     box(metal,Math.sign(x)*.19,.17,0,.028,.11,.061);
     flush(wheel);wheels.push(wheel)
   }
-  const boat=group(yard),wake=group(boat);
-  box(ink,0,-.57,0,2.7,1.04,4.52);box(red,0,-.65,0,2.79,.44,4.64);
-  box(white,0,-.042,0,2.83,.17,4.59);box(paint,0,.103,0,2.58,.19,4.32);
-  box(orange,0,.27,-.04,1.94,.19,2.44);box(white,0,.62,.89,1.83,.92,.74);
-  box(ink,0,1.11,.91,1.84,.135,.71);box(metal,0,1.13,.64,.7,.21,.2);
-  for(const s of [-1,1]){
-    box(white,s*1.16,.43,.2,.21,.47,3.02);
-    rod(ink,s*.9,.92,-1.58,.34,1.67);rod(red,s*.9,1.55,-1.58,.36,.18);
-    box(s===1?0xff5540:blue,s*1.16,.8,1.6,.21,.21,.19,flat);
-    lamp(s*1.16,.86,1.64,s===1?0xff5540:blue,1.4);
-    for(let j=-1;j<=1;j++)pack(cyl,steel,ink,1.42*s,-.07,j*1.39,.59,.19,.59,0,0,pi/2);
+  // Cross sections run from transom to bow. Each coloured band follows
+  // the keel, chine and raised sheer instead of cutting through a box.
+  function hull(parent,sections,bands,deck){
+    const pts=[],rgb=[],tint=new T.Color();
+    function tri(a,b,c,col){
+      if(a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]||b[0]===c[0]&&b[1]===c[1]&&b[2]===c[2])return;
+      tint.set(col);
+      for(const v of [a,b,c]){pts.push(...v);rgb.push(tint.r,tint.g,tint.b)}
+    }
+    const quad=(a,b,c,d,k)=>{tri(a,b,c,k);tri(a,c,d,k)};
+    const at=(s,b,dir)=>[dir*s[1]*b[0],s[3]+(s[2]-s[3])*b[1],s[0]];
+    const last=bands[bands.length-1];
+    for(let j=1;j<sections.length;j++){
+      const a=sections[j-1],b=sections[j];
+      for(let i=1;i<bands.length;i++){
+        const lo=bands[i-1],hi=bands[i];
+        for(const dir of [-1,1])quad(at(a,lo,dir),at(a,hi,dir),at(b,hi,dir),at(b,lo,dir),hi[2]);
+        if(j===1)quad(at(a,lo,-1),at(a,hi,-1),at(a,hi,1),at(a,lo,1),hi[2]);
+        if(j===sections.length-1)quad(at(b,lo,-1),at(b,hi,-1),at(b,hi,1),at(b,lo,1),hi[2]);
+      }
+      quad(at(a,last,-1),at(b,last,-1),at(b,last,1),at(a,last,1),deck);
+    }
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();
+    const shape=new T.Mesh(geo,new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,specular:0x385462,shininess:46}));
+    parent.add(shape);return shape;
   }
+  const boat=group(yard);boat.name='O&M • Pilot 07';
+  hull(boat,[[-2.36,1.07,.38,-1.13],[-1.96,1.39,.42,-1.16],[-.7,1.47,.47,-1.25],
+    [.85,1.43,.49,-1.24],[1.74,1.27,.58,-1.13],[2.51,.89,.68,-.92],[3.34,.083,.84,-.31]],
+    [[0,0],[.76,.25,0x873b2e],[.97,.37,0xed6434],[1,.42,white],[1,.75,0x065465],
+      [1,.805,0xf7ac43],[.99,.91,white],[1.023,.955,ink],[.995,1,white]],0xe0dad0);
+  const tyre=new T.TorusGeometry(.27,.08,7,20);
+  const logo=new T.MeshBasicMaterial({map:kit.badge,transparent:true,side:T.DoubleSide,depthWrite:false});
+  box(ink,0,.49,-.36,2.18,.13,2.88);box(orange,0,.53,-.38,2.07,.083,2.83);
+  for(let j=-4;j<=4;j++)box(0xac6733,j*.222,.578,-.38,.012,.007,2.78);
+  box(ink,0,.542,-.14,1.02,.12,1.27);box(0x9d5825,0,.68,-.59,.95,.58,.28);
+  box(ink,0,.915,-.646,1.03,.346,.26);box(0xffa330,0,1.095,-.646,.94,.032,.23);
+  // Forward console, curved wheel, tinted screen, instruments and bow light.
+  box(white,0,.883,1.02,1.84,.833,.71);
+  box(ink,0,1.293,1.01,1.9,.119,.79);
+  box(paint,0,1.15,.62,.92,.36,.088);
+  pack(tyre,steel,ink,0,1.16,.481,.7,.7,.74,-.36);
+  for(let j=-1;j<=1;j++){
+    const a=j*tau/3;
+    beam(metal,[0,1.16,.48],[.166*sin(a),1.16+.163*cos(a),.48-.06*cos(a)],.033);
+    box(blue,j*.29,1.36,.85,.214,.021,.153,flat);
+  }
+  const glass=new T.MeshPhongMaterial({color:0x6acbd4,transparent:true,opacity:.47,side:T.DoubleSide,depthWrite:false,shininess:85});
+  pack(plane,glass,white,0,1.551,1.195,1.97,.537,1,-.53);
+  box(ink,0,1.784,1.06,2,.048,.055);
+  rod(ink,0,.773,2.49,.32,.089);rod(warm,0,.84,2.49,.194,.086,flat);
+  for(const side of [-1,1]){
+    const x=side*1.235,nav=side===1?0xff5133:0x30ffd3;
+    box(white,x,.552,-.29,.28,.28,3.5);box(paint,x,.699,-.31,.218,.049,3.37);
+    beam(white,[side*.97,1.31,1.34],[side*.97,1.79,1.06],.056);
+    beam(metal,[side*1.201,.806,1.45],[side*.835,.96,2.48],.048);
+    beam(metal,[side*.835,.96,2.48],[0,1.03,3.22],.047);
+    for(const z of [-1.75,-.89])rod(metal,x,.824,z,.065,.31);
+    box(white,x,.99,-1.32,.079,.072,1.021);
+    box(nav,x,.753,1.17,.18,.12,.32,flat);lamp(x,.786,1.17,nav,1.18);
+    for(const z of [-1.43,.08,1.27])pack(tyre,steel,ink,1.46*side,.109,z,1,1,.91,0,pi/2);
+    // Pair of outboard motors, cooling slats and stainless propeller hubs.
+    const mx=.63*side;
+    box(metal,mx,-.31,-2.51,.299,1.32,.43);
+    box(ink,mx,.379,-2.48,.686,.94,.761);
+    box(0x284558,mx,.797,-2.489,.693,.202,.693);
+    box(orange,mx,.612,-2.49,.691,.105,.776);
+    for(let j=0;j<3;j++)box(0x637a80,mx,.224+.083*j,-2.865,.469,.026,.032);
+    pack(cyl,steel,metal,mx,-.743,-2.76,.35,.66,.35,pi/2);
+    box(red,mx,.71,-2.844,.279,.069,.059,flat);
+  }
+  box(ink,0,.451,-2.323,.66,.6,.11);
+  const plate=stencil('O&M  07');
+  pack(plane,plate,white,0,.48,-2.387,.64,.191,1,0,pi);
+  pack(plane,logo,white,0,.922,-.784,.332,.332,1,0,pi);
   flush(boat);
-  for(const s of [-1,1])for(let i=0;i<16;i++){
-    const t=i*.46;
-    floor(dec.glow,0xb7efff,s*(1.3+t*.37+sin(12*i)*.22),-.73,-1.06-t,.84+s*.2,1.95)
+  // Offshore traffic is batched per vessel. Local +Z points forward.
+  const marine=group(yard),fleet=[],jumps=[];
+  marine.name='Pilot relay';
+  const pennants=[0x11546a,0xb24933,0x12355a];
+  const ivory=0xffefd0;
+  for(const [i,spec] of d.sea.ships.entries()){
+    const ship=group(marine),L=spec.length*.5,B=spec.width*.5,col=pennants[i];
+    ship.name='O&M Express 0'+(i+1);ship.rotation.y=pi;
+    hull(ship,[[-L,.84*B,4.6,-3.65],[-.86*L,B,4.6,-3.8],[.47*L,B,4.6,-3.8],
+      [.7*L,B*.94,4.78,-3.73],[.87*L,B*.68,5.19,-3.5],[L,B*.044,5.77,-1.78]],
+      [[0,0],[.94,.269,0x9b3023],[1,.391,0xda542d],[1,.913,col],[1,.947,white],[1,1,ink]],0x6e7878);
+    const aft=-L+9;
+    box(white,0,7.21,aft,B*1.46,5.33,4.21);
+    box(white,0,10.81,aft,B*1.8,2,4.76);box(ink,0,11.06,aft,B*1.84,.83,4.87);
+    box(white,0,11.919,aft,B*1.94,.26,5.07);box(col,0,12.097,aft,B*1.96,.17,5.11);
+    for(let j=-5;j<=5;j++){
+      const x=j*B*.151;
+      box(j%3===1?warm:0x76aaba,x,11.1,aft-2.449,.67,.53,.048,flat);
+      for(let k=0;k<2;k++)box(ink,x,8.91-k*1.37,aft-2.116,.47,.47,.06)
+    }
+    for(const side of [-1,1]){
+      box(white,side*B*.715,7.52,aft,.51,.208,5.99);
+      for(let j=-2;j<=2;j++)box(0x93c6cb,B*.926*side,11.1,aft+j*.83,.07,.524,.61,flat);
+      for(let j=-4;j<=5;j++){
+        box(ink,side*B*.987,4.905,j*L*.117-.17*L,.061,.624,.061);
+        box(warm,side*B*1.008,4.18,j*L*.117-.17*L,.06,.14,.49,flat);
+      }
+      box(white,side*B*.99,5.202,-.11*L,.069,.066,L*1.058);
+      box(side===1?red:blue,side*B*.927,12.21,aft,.24,.34,.28,flat);
+      beam(white,[0,12.2,aft],[side*2.3,14.9,aft],.089);
+    }
+    rod(white,0,14.32,aft,.22,4.29);box(white,0,14.92,aft,5.22,.124,.124);
+    box(ink,0,13.42,aft,3.22,.18,.26);rod(red,0,16.54,aft,.23,.34,flat);lamp(0,16.7,aft,red,2.8);
+    box(col,-2,8.17,-L+3.45,2.32,7.15,2.62);box(ink,-2,11.62,-L+3.45,2.47,.7,2.76);
+    box(orange,-2,10.27,-L+3.45,2.355,.73,2.66);
+    const hullName=stencil('O&M    0'+(i+1));
+    pack(plane,hullName,white,0,2.58,-L-.029,7.2,1.58,1,0,pi);
+    for(const side of [-1,1])pack(plane,hullName,white,side*(B+.027),2.31,-2,11.3,2.4,1,0,side*pi/2);
+    const cols=5,span=(B*2-.5)/cols,rows=Math.floor((L*1.68-12)/5.88);
+    for(let j=0;j<rows;j++)for(let n=0;n<cols;n++){
+      const level=2+((j+n+i)%3===0?1:0)+(i===2&&j>1?1:0);
+      for(let k=0;k<level;k++)drawCrate((n-2)*span,4.64+2.14*(k+1),-L+14.87+j*5.88,span-.07,2.115,5.79,
+        (n*3+j*5+k*2+i)%6,(n===0||n===4)&&(k+j+i)%3===0);
+    }
+    rod(white,0,7.92,L*.85,.2,5.63);box(white,0,10.07,L*.85,3.3,.09,.08);
+    rod(warm,0,10.81,L*.85,.31,.27,flat);lamp(0,10.95,L*.85,warm,2.5);
+    flush(ship);
+    // The gold arch travels with the ship, on the side facing the centre route.
+    const gate=group(marine);gate.name='Transfer 0'+(i+1);
+    for(const side of [-1,1]){
+      rod(ink,side*8.31,.39,0,1.34,1.76);rod(yellow,side*8.31,1.5,0,1.09,.89);
+      rod(0xffb625,side*8.31,2.54,0,.354,2.61,flat);
+      for(let j=0;j<3;j++)rod(white,side*8.31,.52+j*.43,0,1.38,.142,flat);
+      lamp(8.31*side,2.2,0,orange,4.15);
+    }
+    for(let j=0;j<32;j++){
+      const q=k=>[8.31*cos(k*pi/32),3.45+6.21*sin(k*pi/32),0];
+      beam(0xffac22,q(j),q(j+1),.44,flat);
+      if(j%4!==0)beam(0xfff2af,q(j),q(j+1),.455,flat);
+      if(j%4===2)lamp(...q(j),orange,3.25);
+    }
+    pack(plane,dec.arrow,0xffcf54,0,6.95,0,2.15,1.77,1,0,0,pi);
+    flush(gate);fleet.push({ship,gate});
   }
-  flush(wake);
+  for(let i=0;i<d.sea.ramps.length;i++){
+    const pad=group(marine);pad.name='Wave jump';
+    pack(kit.cube,steel,0x0a6677,0,.416,0,10.57,.36,9.48,.158);
+    for(let j=0;j<3;j++)pack(plane,dec.arrow,0x65ffeb,0,.664-.39*(j-1),2.4*(j-1),5.22,2.18,1,-pi/2+.158);
+    for(const side of [-1,1]){
+      beam(blue,[side*5.27,.075,4.65],[side*5.27,1.539,-4.65],.255,flat);
+      rod(paint,side*5.42,.87,-4.65,.41,2.76);rod(blue,side*5.42,2.13,-4.65,.437,1.15,flat);
+      lamp(side*5.42,2.31,-4.63,blue,3.54);
+    }
+    flush(pad);jumps.push(pad);
+  }
   for(const b of d.buoys){
     const obj=group(yard,b.x,0,b.z),signal=group(obj);
     rod(orange,0,.14,0,.94,.54);rod(ink,0,.4,0,.86,.15);rod(white,0,.83,0,.37,.85);rod(red,0,.82,0,.385,.28);
@@ -222,23 +357,191 @@ root.buildQuay=function(T,d,kit){
     lamp(0,1.4,0,warm,2.53);pack(plane,dec.arrow,warm,0,2.21,0,.83,.87,1,0,0,pi);
     flush(signal);buoys.push({obj,signal,b});
   }
-  const ocean=new T.Mesh(new T.PlaneGeometry(340,340),new T.ShaderMaterial({
-    uniforms:{time:{value:0},lit:{value:1}},vertexShader:[
-      'varying vec3 p;',
-      'void main(){vec4 t=modelMatrix*vec4(position,1.);p=t.xyz;gl_Position=projectionMatrix*viewMatrix*t;}'
-    ].join('\n'),
-    fragmentShader:[
-      'varying vec3 p;uniform float time,lit;',
-      'float wave(vec2 o){return sin(o.y*3.2+sin(o.x*1.86+time*.64)+time*1.75)*.56+sin(o.y*6.3+cos(o.x*3.43-time*.64)-time*1.56)*.21+sin(o.x*.82-o.y*1.7+time*.52)*.23;}',
-      'void main(){vec2 q=p.xz;float w=wave(q);',
-      'float v=pow(max(0.,.54+.43*w),7.);',
-      'float l=.52+.48*cos(.45*q.x+1.4*w);',
-      'vec3 c=mix(vec3(.028,.13,.18),vec3(.14,.31,.42),.47+.46*w);',
-      'c+=vec3(.12,.29,.46)*v+vec3(1.,.56,.21)*pow(l,8.)*(.16+v*1.7)*(.5+.5*lit);',
-      'float d=distance(p,cameraPosition);c=mix(c,vec3(.21,.32,.46),smoothstep(36.,126.,d));gl_FragColor=vec4(c,1.);}'
-    ].join('\n')
+  // Concentrate vertices around the camera. The outer rings reach beyond the
+  // haze without spending fine tessellation on the horizon.
+  const profile=ShiftSim.swells.map(v=>'  swell(vec4('+v.map(n=>n.toFixed(4)).join(',')+'),q,h,slope);').join('\n');
+  const seaVertex=`
+    varying vec3 posWS;
+    varying vec2 gradient;
+    uniform float clockS;
+    void swell(vec4 f, vec2 pos, inout float h, inout vec2 slope){
+      float w=dot(f.xy,pos)+clockS*f.z;
+      h+=sin(w)*f.w;
+      slope+=f.xy*(cos(w)*f.w);
+    }
+    void main(){
+      vec4 dst=modelMatrix*vec4(position,1.);
+      vec2 q=dst.xz;
+      float exposureK=.14+.86*smoothstep(42.,98.,-q.y);
+      float h=0.;
+      vec2 slope=vec2(0.);
+`+profile+`
+      dst.y=-.62+h*exposureK;
+      gradient=slope*exposureK;
+      posWS=dst.xyz;
+      gl_Position=projectionMatrix*viewMatrix*dst;
+    }`;
+  const seaFragment=`
+    varying vec3 posWS;
+    varying vec2 gradient;
+    uniform float clockS, lit, offshore;
+    uniform sampler2D ripples;
+    uniform vec4 fleetPos[3];
+    uniform vec4 boatAxis;
+    uniform float sprayForce;
+    float wash(vec2 wake,float beam,float extent){
+      float v=wake.y/extent;
+      float distanceX=abs(wake.x);
+      float side=beam+v*12.;
+      float line=abs(distanceX-side);
+      float envelope=(1.-smoothstep(.05,1.,v))*smoothstep(-.16,.0,v);
+      float edge=1.-smoothstep(.0,1.4+v*2.2,line);
+      return envelope*(edge+.52*(1.-smoothstep(beam*.26,side,distanceX)));
+    }
+    void main(){
+      vec2 q=posWS.xz;
+      vec3 viewDir=normalize(cameraPosition-posWS);
+      float dist=distance(posWS,cameraPosition);
+      float fade=1.-smoothstep(39.,185.,dist);
+      vec2 a=texture2D(ripples,q*vec2(.028,.067)+clockS*vec2(.011,-.047)).rg-.5;
+      vec2 b=texture2D(ripples,q.yx*vec2(.056,.035)+clockS*vec2(.032,.013)).gr-.5;
+      vec2 ripple=(a+.58*b)*(.16+.17*fade);
+      vec3 n=normalize(vec3(-gradient.x+ripple.x,1.,-gradient.y+ripple.y));
+      vec3 reflected=reflect(-viewDir,n);
+      vec3 sun=normalize(vec3(.338,.143,-1.));
+      float fresnel=pow(1.-clamp(dot(n,viewDir),0.,1.),3.);
+      float ray=max(dot(sun,reflected),0.);
+      vec3 dusk=vec3(1.,.718,.48);
+      vec3 shore=mix(vec3(.294,.45,.60),vec3(.69,.67,.703),offshore);
+      vec3 sky=mix(shore,vec3(.145,.356,.58),smoothstep(.03,.75,reflected.y));
+      float depth=clamp(.48+(posWS.y+.62)*.44+gradient.y*.8+ripple.y,0.,1.);
+      vec3 blueWater=mix(vec3(.026,.094,.189),vec3(.043,.445,.493),depth);
+      vec3 color=mix(blueWater,sky,.15+.59*fresnel);
+      color+=vec3(.09,.30,.29)*smoothstep(-.46,.135,posWS.y)*fade;
+      color+=dusk*(.26*pow(ray,12.)+.64*pow(ray,75.)+2.06*pow(ray,475.))*(.43+offshore*.66);
+      float harbour=pow(.5+.5*sin(q.x*.86+7.*a.x+7.*gradient.y),8.);
+      color+=vec3(1.,.51,.182)*harbour*lit*(.17+1.1*max(0.,a.y))*(1.-offshore);
+      float foam=.0;
+      for(int j=0;j<3;j++){
+        vec4 hull=fleetPos[j];vec2 delta=q-hull.xy;
+        vec2 rel=abs(delta)-hull.zw;
+        foam+=wash(delta-vec2(0.,hull.w),hull.z,82.);
+        float rail=length(max(rel,vec2(0.)));
+        foam+=.67*(1.-smoothstep(0.,2.6,rail));
+        color*=.64+.36*smoothstep(0.,6.,rail);
+      }
+      vec2 offset=q-boatAxis.xy;
+      float behind=-dot(offset,boatAxis.zw);
+      float across=abs(dot(offset,vec2(boatAxis.w,-boatAxis.z)));
+      float distanceToBow=abs(across-(1.04+.225*(behind+1.)+.51*a.y));
+      float sideWake=smoothstep(-2.65,-.32,behind)*(1.-smoothstep(1.,8.,behind));
+      foam+=sprayForce*(1.-smoothstep(.08,1.07,distanceToBow))*sideWake*1.6;
+      color*=1.-.31*(1.-smoothstep(.91,2.17,across))*(1.-smoothstep(1.66,3.34,abs(behind)));
+      foam+=.6*smoothstep(.0,.115,posWS.y)*smoothstep(.08,.22,length(gradient));
+      color=mix(color,vec3(.865,.985,1.),smoothstep(.1,1.25,foam*(.76+2.1*a.x+1.6*b.y)));
+      color*=.53+.47*max(lit,offshore);
+      float mist=mix(118.,397.,offshore);
+      color=mix(color,shore,smoothstep(.27*mist,mist,dist));
+      gl_FragColor=vec4(color,1.);
+    }`;
+  const seaUniforms={clockS:{value:0},lit:{value:1},offshore:{value:0},ripples:{value:kit.ripples},
+    boatAxis:{value:new T.Vector4()},sprayForce:{value:0},
+    fleetPos:{value:fleet.map(()=>new T.Vector4(0,-2000,6,30))}};
+  const seaMaterial=new T.ShaderMaterial({uniforms:seaUniforms,vertexShader:seaVertex,fragmentShader:seaFragment,side:T.DoubleSide});
+  function grid(n){
+    const geom=new T.PlaneGeometry(2,2,n,n),pos=geom.attributes.position;
+    const radius=u=>u*(48+472*u**4);
+    for(let i=0;i<pos.count;i++)pos.setXYZ(i,radius(pos.getX(i)),0,-radius(pos.getY(i)));
+    return geom;
+  }
+  const full=grid(178),economy=grid(102);
+  const ocean=new T.Mesh(full,seaMaterial);ocean.name='Rolling water';ocean.frustumCulled=false;yard.add(ocean);
+  // A trail records where the motor actually went, so the wake curves through a turn.
+  const wakeCount=46,trail=[],foamPos=new T.BufferAttribute(new Float32Array(wakeCount*9),3);
+  const foamUV=[],foamIdx=[];
+  for(let i=0;i<wakeCount;i++){
+    const j=i*3;
+    for(let k=0;k<3;k++)foamUV.push(k*.5,i/(wakeCount-1));
+    if(i)for(const b of [j,j+1])foamIdx.push(b-3,b,b-2,b-2,b,b+1);
+  }
+  const trailGeo=new T.BufferGeometry();
+  trailGeo.setAttribute('position',foamPos);trailGeo.setAttribute('uv',new T.Float32BufferAttribute(foamUV,2));
+  trailGeo.setIndex(foamIdx);
+  const wake=new T.Mesh(trailGeo,new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{clockS:seaUniforms.clockS,noise:seaUniforms.ripples,force:{value:0}},
+    vertexShader:'varying vec2 tc;void main(){tc=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 tc;uniform sampler2D noise;uniform float clockS,force;
+      void main(){
+        vec2 q=tc*vec2(1.2,4.8);vec2 n=texture2D(noise,q-vec2(.0,clockS*.63)).rg;
+        float d=abs(2.*tc.x-1.);
+        float edge=abs(d-.77+.32*(n.y-.5));
+        float alpha=1.-smoothstep(.018,.274,edge);
+        alpha+=.68*(1.-smoothstep(.34,.83,d))*(1.-tc.y);
+        float f=force*(1.-smoothstep(.12,1.,tc.y))*smoothstep(0.,.08,tc.y+.044);
+        f*=1.-smoothstep(.79,.998,d+.094*(n.x-.5));
+        gl_FragColor=vec4(.78+.22*n.y,.975,1.,f*clamp(alpha*(.07+n.x*1.54),.0,1.));
+      }`
   }));
-  ocean.rotation.x=-pi/2;ocean.position.y=-.62;yard.add(ocean);
+  wake.name='Stern wash';wake.frustumCulled=false;wake.renderOrder=1;yard.add(wake);
+  const sprayCount=580,spray=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
+    new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.81,depthWrite:false}),sprayCount);
+  spray.frustumCulled=false;spray.name='Bow spray';spray.renderOrder=3;yard.add(spray);
+  let dropSeed=50291,lastTrip;
+  const random=()=>((dropSeed=dropSeed*16807%2147483647)-1)/2147483646;
+  const drops=Array.from({length:sprayCount},(_,i)=>({life:0,side:i%2?1:-1}));
+  const particle=new T.Object3D(),up=new T.Vector3(0,1,0),velocity=new T.Vector3();
+  for(let i=0;i<sprayCount;i++)spray.setColorAt(i,new T.Color(i%4===1?0x99e3fa:0xf6ffff));
+  function wash(d,p,dt,low){
+    const sea=d.sea,speed=sea.speed,angle=d.angle,sn=sin(angle),cs=cos(angle);
+    if(lastTrip!==sea||d.mode!=='boat'){
+      trail.length=0;lastTrip=sea;for(const q of drops)q.life=0;
+    }
+    const afloat=d.mode==='boat'&&speed>1.1&&sea.air<.45;
+    const x=p.x-sn*2.14,z=p.z-cs*2.14,t=d.time,k=Math.min(1,speed/46);
+    if(afloat&&dt>0&&(!trail.length||t-trail[0].born>.027)){
+      trail.unshift({x,z,sn,cs,born:t});
+      if(trail.length>wakeCount)trail.pop();
+    }
+    if(trail.length&&t-trail[0].born>1.4)trail.length=0;
+    wake.visible=trail.length>1;
+    if(wake.visible){
+      const age=t-trail[0].born;
+      wake.material.uniforms.force.value=(.41+.57*k)*Math.max(0,1-age*1.83);
+      for(let i=0;i<wakeCount;i++){
+        const q=trail[Math.min(i,trail.length-1)],width=1.43+(i/wakeCount)*(3.72+5.82*k);
+        for(let j=-1;j<=1;j++){
+          const u=q.x+j*q.cs*width,v=q.z-j*q.sn*width;
+          foamPos.setXYZ(i*3+1+j,u,ShiftSim.water(u,v,t)+.12,v);
+        }
+      }
+      foamPos.needsUpdate=true;
+    }
+    const power=sea.splash>0?1:k;
+    const limit=(afloat||sea.splash>0)?Math.floor((low?199:sprayCount)*Math.min(1,.115+power*1.1)):0;
+    let live=0;
+    for(let i=0;i<drops.length;i++){
+      const a=drops[i],side=a.side;
+      if(a.life<=0&&i<limit&&dt>0){
+        const bow=i%3!==1,offset=bow?1.53-random()*1.63:-1.94;
+        const spread=side*(1.08+random()*.41),sideV=side*(.73+random()*(1.95+power*6.68));
+        const speedV=speed*(bow?.56+random()*.25:.07+random()*.26)-random()*1.7;
+        a.x=p.x+cs*spread+sn*offset;a.z=p.z-sn*spread+cs*offset;
+        a.y=p.y-.81+random()*.28;
+        a.dx=sn*speedV+cs*sideV;a.dz=cs*speedV-sn*sideV;
+        a.dy=1.04+random()*(1.85+power*6.26);a.size=(.009+.032*random()**1.7)*(.68+power);
+        a.life=.21+random()*.59;
+      }
+      if(a.life<=0)continue;
+      a.life-=dt;a.dy-=19.4*dt;a.x+=dt*a.dx;a.y+=dt*a.dy;a.z+=dt*a.dz;
+      if(a.y<ShiftSim.water(a.x,a.z,t)-.17){a.life=0;continue}
+      const r=a.size*Math.min(1,Math.max(0,a.life*7));
+      particle.position.set(a.x,a.y,a.z);
+      velocity.set(a.dx-sn*speed,a.dy,a.dz-cs*speed).normalize();
+      particle.quaternion.setFromUnitVectors(up,velocity);
+      particle.scale.set(r,r*(1.38+k*1.17),r);particle.updateMatrix();spray.setMatrixAt(live++,particle.matrix);
+    }
+    spray.visible=live>0;spray.count=live;spray.instanceMatrix.needsUpdate=true;
+  }
   // Neighbouring terminals and parked ships across the harbour.
   const distant=group(yard,0,12.3,0);
   for(const s of [-1,1]){
@@ -247,9 +550,10 @@ root.buildQuay=function(T,d,kit){
       box(ink,47*s,-14.1,-7,29,2.4,125);
       for(let j=0;j<7;j++)drawCrate(s*37,-10.16,-48+i*35+j*4.4,8.8,2.74,4.28,(i+j)%5)
     }
-    box(ink,0,-14.16,62*s,130,2.65,10);
+    if(s===1)box(ink,0,-14.16,62*s,130,2.65,10);
     for(let i=0;i<22;i++){
       const x=-51+i*4.8;
+      if(s===-1&&Math.abs(x-8)<16.75)continue;
       drawCrate(x,-10.3,s*62,4.68,2.6,8.95,i%6);
       if(i%4)drawCrate(x,-7.67,s*62,4.68,2.58,8.95,(i+3)%5);
       lamp(x,-6.13,s*57,warm,1.83)
@@ -257,17 +561,105 @@ root.buildQuay=function(T,d,kit){
   }
   gantry(-17,-64,1.27,-1);gantry(32,-61,1.1,1);gantry(17,66,1.32,1);
   flush(distant);
-  function update(p,d,cam,dt){
+  // Keep the path through the buoy basin aligned with the physical fairway.
+  const mouth=ShiftSim.channel,harbourEdge=group(yard);
+  for(const side of [-1,1]){
+    const x=mouth.x+side*(mouth.half+3.03),nav=side>0?0x2effb0:0xff624b;
+    const outer=side*69,inner=mouth.x+side*(mouth.half+2.19);
+    box(ink,.5*(outer+inner),-.37,-62.41,Math.abs(outer-inner),1.93,14.95);
+    for(let j=0;j<4;j++){
+      const z=-55.35-j*4.71;
+      rod(ink,x,.16,z,1.64,2.44);rod(yellow,x,1.33,z,1.67,.48);
+      box(white,x,.56,z,1.29,.11,2.81);
+      if(j===1||j===2){rod(nav,x,1.69,z,.54,.54,flat);lamp(x,1.93,z,nav,2.9);continue}
+      const h=j?4.43:6.75;
+      rod(white,x,h*.5+1.55,z,1.38,h);
+      for(let n=1;n<4;n+=2)rod(side===1?paint:red,x,1.58+h*n/4,z,1.429,h*.204);
+      rod(ink,x,h+1.56,z,2.22,.29);rod(nav,x,h+2.18,z,1.14,1.11,flat);rod(ink,x,h+2.78,z,1.75,.26);
+      lamp(x,h+2.08,z,nav,6.9);
+    }
+  }
+  for(let j=0;j<3;j++)floor(dec.arrow,blue,8,-.367,-46-j*4.02,3.8,2.85);
+  const sign=stencil('OCEAN  ↑','#ffdd91');
+  box(ink,23.27,3.72,-54.88,7.61,2.12,.26);
+  face(sign,23.27,3.72,-54.731,6.8,1.78);
+  for(const x of [20.07,26.47])box(metal,x,1.69,-54.88,.144,3.37,.14);
+  flush(harbourEdge);
+  // The breakwater recedes to haze on both sides, even on a long detour.
+  const coast=group(yard),rocks=new T.DodecahedronGeometry(1,0);
+  for(let j=-6;j<=6;j++){
+    const tile=group(coast);
+    box(ink,0,-1.5,-58,88,4.24,21.7);
+    for(let n=0;n<26;n++)pack(rocks,steel,n%3?0x4e5960:0x71675d,n*3.45-43,.38+sin(n),-67,3.17,1.9+cos(n),3.25,.45*n,.91*n,0);
+    rod(white,0,3.27,-61,1.93,6.86);rod(red,0,5.39,-61,1.99,1.5);rod(warm,0,7.01,-61,1.62,.69,flat);
+    flush(tile)
+  }
+  // A small flock banks over the water. Keep it clear of the racing line.
+  const birds=group(marine),wings=[];
+  const wingGeo=new T.BufferGeometry();
+  wingGeo.setAttribute('position',new T.Float32BufferAttribute([0,0,0,.54,.15,.26,1.26,.08,-.18,0,0,0,1.26,.08,-.18,.45,.07,-.1],3));
+  const feather=new T.MeshBasicMaterial({color:0xffead0,side:T.DoubleSide});
+  for(let i=0;i<9;i++){
+    const gull=group(birds);
+    for(const side of [-1,1]){
+      const wing=new T.Mesh(wingGeo,feather);wing.scale.x=side;gull.add(wing);wings.push({wing,side,i})
+    }
+  }
+  function updateSea(p,d,dt,cam,low){
+    const y=d.time,s=d.sea,sail=d.mode==='boat',offshore=s.active;
+    ocean.geometry=low?economy:full;
+    ocean.position.set(Math.floor(cam.x*2)*.5,0,Math.floor(cam.z*2)*.5);
+    seaUniforms.clockS.value=y;seaUniforms.lit.value=d.lit?1:0;
+    seaUniforms.offshore.value=sail?ShiftSim.exposure(p.z):0;
+    marine.visible=sail&&p.z< -44;
+    const forward=sail?d.angle:pi;
+    seaUniforms.boatAxis.value.set(sail?p.x:d.places.berth.x,sail?p.z:-20.4,sin(forward),cos(forward));
+    seaUniforms.sprayForce.value=sail&&s.air<.37?Math.min(1,s.speed/29):0;
+    coast.visible=sail&&p.z>-530;
+    if(coast.visible)coast.children.forEach((piece,i)=>{
+      const index=Math.round(p.x/88)+i-6;
+      piece.position.x=index*88+Math.sign(index)*24.9;piece.visible=index!==0
+    });
+    const at=d.places.berth;
+    boat.position.set(sail?p.x:at.x,sail?p.y-.29:ShiftSim.water(at.x,-20.4,y)+.62,sail?p.z:-20.4);
+    boat.rotation.set(sail?s.pitch:.016*sin(y*1.77),sail?d.angle:pi,sail?s.roll||0:.024*sin(y*2.9),'YXZ');
+    if(sail||lastTrip!==s)wash(d,p,dt,low);
+    if(!sail){spray.visible=false;wake.visible=false}
+    for(let j=0;j<fleet.length;j++){
+      const q=s.ships[j],{ship,gate}=fleet[j];
+      const visible=marine.visible&&Math.hypot(p.x-q.x,p.z-q.z)<470;
+      seaUniforms.fleetPos.value[j].set(q.x,visible?q.z:-40000,q.width*.5,q.length*.5);
+      if(!marine.visible)continue;
+      ship.visible=visible;gate.visible=visible&&j===s.passed;
+      ship.position.set(q.x,ShiftSim.water(q.x,q.z,y)*.19,q.z);
+      ship.rotation.z=.008*sin(y*.828+j);
+      gate.position.set(q.gx,-.35+.14*sin(y*1.7),q.z);
+    }
+    if(!marine.visible)return;
+    jumps.forEach((pad,i)=>{
+      const q=s.ramps[i];pad.visible=!q.used&&Math.hypot(q.x-p.x,q.z-p.z)<365;
+      pad.position.set(q.x,ShiftSim.water(q.x,q.z,y)+.09,q.z)
+    });
+    birds.visible=!low&&offshore;
+    const offset=(y%23)-11.5;
+    birds.children.forEach((g,i)=>{
+      g.position.set(p.x+offset*7+(i%2?1:-1)*i*2,10+1.2*sin(y*.8+i)+i*.34,p.z-49-i*1.42+offset*2.4);
+      g.rotation.y=1.85+.22*sin(y*.77+i*.54);
+    });
+    for(const b of wings)b.wing.rotation.z=b.side*(.21+.36*sin(5.63*y+b.i*1.34));
+  }
+  const pierItems=yard.children.filter(o=>![boat,ocean,wake,spray,marine,coast].includes(o));
+  function update(p,d,cam,dt,low){
     const drive=d.mode==='fork',sail=d.mode==='boat',y=d.time;
+    updateSea(p,d,dt,cam,low);
+    const inView=!sail||Math.hypot(p.x,p.z)<455;
+    if(quay.visible!==inView)for(const item of pierItems)item.visible=inView;
+    if(!inView)return;
     lights.visible=lampMachine.visible=d.lit;
-    ocean.material.uniforms.time.value=y;ocean.material.uniforms.lit.value=d.lit?1:0;
-    const f=d.places.fork,boatPos=d.places.berth;
+    const f=d.places.fork;
     truck.position.set(f.x,0,f.z);truck.rotation.y=f.angle;
     for(const w of wheels)w.rotation.x=d.forks*2.32;
     lift.position.set(6,d.lift?p.y:0,5);
-    boat.position.set(sail?p.x:boatPos.x,.075*sin(y*3.1),sail?p.z:-20.4);
-    boat.rotation.set(.016*sin(y*1.77),sail?d.angle:pi,.024*sin(y*2.9));
-    wake.visible=sail&&Math.hypot(p.vx,p.vz)>1.65;
     const t=Math.min(1,d.loadAge/3.75),rise=Math.min(1,t*3),slide=Math.max(0,Math.min(1,3*t-1)),end=Math.max(0,t*3-2);
     const hy=1.72+7.2*rise-6.86*end,hz=-12-8.9*slide,slot=i=>-10.92+2.76*i;
     hoist.position.set(t<1?r.x+(slot(d.picked)-r.x)*slide:r.x,t<1?hy:9.2,t<1?hz:-12);
@@ -285,7 +677,7 @@ root.buildQuay=function(T,d,kit){
       mark.position.y=.032+.022*sin(y*5+i)
     });
     buoys.forEach(({obj,signal,b},i)=>{
-      obj.position.y=-.52+.067*sin(y*2+i);obj.rotation.z=.098*sin(y*2.1+i);signal.visible=!d.buoys[i].done;
+      obj.position.y=ShiftSim.water(obj.position.x,obj.position.z,y)+.095;obj.rotation.z=.098*sin(y*2.1+i);signal.visible=!d.buoys[i].done;
     });
     for(const {name,sprite} of labels){
       const pos=d.places[name],dist=Math.hypot(p.x-pos.x,p.z-pos.z);

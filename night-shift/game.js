@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id),app=$('app'),msg={
  ar:['ابدأ الوردية','تدرّب على مرحلة','أفضل وقت','تحرك','اقفز','اضغط مطولاً','الخطاف','اترك','اتبع الأسهم واقفز من الحافة.','اجمع الصواميل الذهبية واقفز على المنصات المتحركة.','اضغط مطولاً على E عند الحافة واتركه في المنطقة الزرقاء.','اضغط مطولاً على الخطاف عند الحافة واتركه في المنطقة الزرقاء.','نقطة حفظ','سقوط  +٢ ث','قفزة مثالية','إيقاف مؤقت','متابعة','طريقة اللعب','إعادة المحاولة','القائمة','اكتملت المرحلة','اكتملت الوردية','رقم قياسي','السقوط','الوقت','التالي','رجوع','اعبر بوابة النهاية بأسرع وقت. كل سقوط يضيف ثانيتين. حاول جمع كل الصواميل الذهبية.','تحرك بالأسهم أو WASD واقفز بالمسافة. اضغط R للعودة إلى نقطة الحفظ وP أو Esc للتوقف.','استخدم عصا التحكم اليسرى للتحرك والزر الأصفر للقفز.','اركض','بلا سقوط','الصوت','توقف','ملء الشاشة','أفضل وردية','استخدم الخطاف','اترك الآن!','الوردية','العب مجدداً','العودة إلى نقطة الحفظ','تحرك يميناً واقفز فوق الفجوات الصغيرة']
 };
 const copy={
- intro:['Race over the container roofs of Shanghai, swing from cranes or take the harbour launch out on the water.','Беги по крышам контейнеров, раскачивайся на тросах кранов или исследуй порт Шанхая на катере.','跨越上海港的集装箱，抓住吊钩飞荡，或驾驶快艇探索港口。','اركض فوق حاويات شنغهاي وتأرجح بالحبال أو استكشف الميناء بالقارب.'],
+ intro:['Race across Shanghai’s container roofs, swing from cranes or chase cargo ships on the open ocean.','Беги по крышам контейнеров, качайся на тросах кранов или догони контейнеровозы в открытом океане.','飞跃上海港的集装箱，抓住吊钩荡过码头，或驾快艇出海追赶货轮。','اركض فوق حاويات شنغهاي وتأرجح بالحبال أو انطلق بالقارب لملاحقة سفن الحاويات.'],
  explore:['Explore the port','В порт','探索港口','استكشف الميناء'],
  port:['Port 07','Причал 07','07 号码头','رصيف 07'],
  fork:['Drive the forklift','Сесть в погрузчик','驾驶叉车','قد الرافعة'],
@@ -30,7 +30,7 @@ const copy={
  taskWalk:['Find the forklift or boat. Drag to look around.','Найди погрузчик или катер. Веди по экрану, чтобы осмотреться.','寻找叉车或快艇，拖动屏幕环顾四周。','ابحث عن الرافعة أو القارب. اسحب للنظر حولك.'],
  taskFork:['Drive up to a gold pallet.','Подъедь к золотой отметке у палеты.','驶向金色货盘。','اقترب من منصة ذهبية.'],
  taskCrane:['Drive into the loading zone under the crane.','Вези груз в зону LOAD под краном.','驶入吊车下的装货区。','اتجه إلى منطقة التحميل تحت الرافعة.'],
- taskBoat:['Sail past the five glowing buoys.','Пройди мимо пяти светящихся буёв.','靠近五个发光浮标。','مر بجانب العوامات الخمس المضيئة.'],
+ taskBoat:['Collect five buoys or head out between the lighthouses.','Собери пять буёв или выйди в океан между маяками.','收集五个浮标，或从灯塔之间出海。','اجمع العوامات الخمس أو اخرج بين المنارتين.'],
  boatDone:['All buoys reached. Explore the water.','Маршрут пройден. Можно покататься по гавани.','航线已完成，自由航行。','اكتملت الجولة. استكشف المياه.'],
  forkDone:['The ship is loaded. Try the launch.','Судно загружено. Прокатись на катере.','已装船，试试快艇吧。','اكتمل الشحن. جرب القارب.'],
  cargo:['Pallets','Палеты','货盘','منصات'],
@@ -38,6 +38,26 @@ const copy={
  horn:['Horn','Гудок','鸣笛','بوق'],
  guide:['After a fall the timer pauses. Explore the pier with WASD or arrows. E operates vehicles and switches. Drag to look around. C changes the camera. R returns to your checkpoint.','После падения таймер остановится. Гуляй по причалу с WASD или стрелками. E — техника и свет, C — камера, R — возврат к арке. Веди мышью по экрану, чтобы осмотреться.','坠落后计时暂停。用方向键或 WASD 移动，E 互动，C 切换镜头，R 返回检查点。拖动可转动视角。','يتوقف الوقت بعد السقوط. تحرك بالأسهم واسحب للنظر حولك. E للتفاعل وC للكاميرا وR للعودة.'],
  touchGuide:['After a fall the timer pauses. Move close to a vehicle or switch and tap the action that appears. Drag the view to turn. Use the top right button to return.','После падения таймер остановится. Подойди к технике или выключателю и нажми появившуюся кнопку. Веди пальцем по экрану, чтобы осмотреться. Кнопка возврата справа вверху.','坠落后计时暂停。靠近车辆或开关并点按交互按钮。拖动可转动视角，右上角可返回。','يتوقف الوقت بعد السقوط. اقترب من المركبة أو المفتاح واضغط زر التفاعل. اسحب لتغيير الاتجاه وعد عبر الزر العلوي.'],
+ ocean:['Open ocean','Открытый океан','外海','المحيط المفتوح'],
+ oceanStart:['Pilot relay · Follow the gold gates','Эстафета · Веди катер к золотым воротам','领航接力 · 穿过金色拱门','سباق الإرشاد · اعبر البوابات الذهبية'],
+ inbound:['Welcome back to Port 07','С возвращением на причал 07','欢迎返回 07 号码头','أهلًا بعودتك إلى رصيف 07'],
+ speed:['Throttle','Газ','油门','السرعة'],
+ steer:['Steer','Руль','转向','التوجيه'],
+ boost:['Boost','Форсаж','加速','تسارع'],
+ pier:['Pier','Причал','码头','الرصيف'],
+ retrySea:['Retry','Ещё заезд','重赛','إعادة'],
+ convoy:['All 3 ships reached!','Все три судна пройдены!','三艘船接力完成！','لحقت بالسفن الثلاث!'],
+ transfer:['Gate','Ворота','拱门','البوابة'],
+ ramp:['Jump · Boost refilled','Прыжок · Запас форсажа пополнен','飞跃 · 加速能量补充','قفزة · شُحن التسارع'],
+ fender:['Steer clear · Accelerate again','Отверни и снова дай газ','转向避开，再加速','غيّر اتجاهك وتسارع مجددًا'],
+ seaGoal:['Catch the ship and cross the gold gate. Blue ramps recharge boost.','Догони судно и пройди в золотые ворота. Голубые трамплины пополняют форсаж.','追上货船，穿过金色拱门。蓝色跳台可补充加速能量。','الحق بالسفينة واعبر البوابة الذهبية. المنحدرات الزرقاء تشحن التسارع.'],
+ seaTip:['W / S adjust speed. Release to cruise. A / D steer. Hold Space to boost. Pass the gold gate beside each ship. E returns to the pier, N retries the relay.','W и S меняют скорость. Отпусти клавиши, чтобы её сохранить. A и D поворачивают катер. Зажми пробел для форсажа. Пройди в золотые ворота у борта каждого судна. E вернёт к причалу, N перезапустит эстафету.','W / S 调整航速，松开保持。A / D 转向，按住空格加速。穿过每艘船旁的金色拱门。E 返回码头，N 重赛。','غيّر السرعة بمفتاحي W وS واتركهما لتثبيتها. انعطف بمفتاحي A وD واضغط مطولاً على المسافة للتسارع. اعبر البوابات الذهبية بجوار السفن. E للعودة وN لإعادة السباق.'],
+ touchSea:['Stick up / down trims speed. Release to cruise. Steer left / right. Hold Boost.','Джойстик вверх и вниз меняет скорость, влево и вправо поворачивает катер. Для ускорения удерживай «Форсаж».','摇杆上下调速，松开保持航速。左右转向，长按加速。','حرك العصا للأعلى أو الأسفل لضبط السرعة، ولليمين أو اليسار للتوجيه. اضغط مطولًا للتسارع.'],
+ toSea:['Sail between the two lighthouses to chase container ships.','Между маяками выход в океан. Там тебя ждёт гонка за контейнеровозами.','从两座灯塔中间驶出，追赶集装箱船。','أبحر بين المنارتين لمطاردة سفن الحاويات.'],
+ gateBehind:['Turn back to the gold gate. Slow down to steer tighter.','Ворота позади. Сбавь скорость и развернись к ним.','拱门在后方，请减速掉头。','البوابة خلفك. أبطئ واستدر نحوها.'],
+ oceanDone:['Free cruise · Best','Свободный ход · Рекорд','自由航行 · 最佳成绩','إبحار حر · أفضل وقت'],
+ unit:['km/h','км/ч','公里/时','كم/س'],
+ metres:['m','м','米','م'],
  art:['Cover','Обложка','封面','الغلاف']
 };
 const label=k=>copy[k][['en','ru','zh','ar'].indexOf(lang)];
@@ -84,9 +104,47 @@ function play(hz,hz2,len,level=.05,offset=0,type='sine'){
   g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(level,start+.008);g.gain.exponentialRampToValueAtTime(.0001,start+len);
   v.connect(g);g.connect(audio.destination);v.start(start);v.stop(start+len+.01);
 }
+let motor;
+function soundOfWater(){
+  const sailing=enabled&&mode==='play'&&sim?.port&&sim.dock.mode==='boat';
+  if(!audio||(!motor&&!sailing))return;
+  if(!motor){
+    const buzz=audio.createOscillator(),engine=audio.createGain(),foam=audio.createGain();
+    const stream=audio.createBufferSource(),sample=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
+    const data=sample.getChannelData(0);
+    let v=0;
+    for(let i=0;i<data.length;i++){v=.82*v+.18*(Math.random()*2-1);data[i]=v}
+    buzz.type='triangle';engine.gain.value=foam.gain.value=0;stream.buffer=sample;stream.loop=true;
+    buzz.connect(engine);engine.connect(audio.destination);stream.connect(foam);foam.connect(audio.destination);
+    stream.start();buzz.start();motor={buzz,engine,foam,level:-1};
+  }
+  const rate=sailing?Math.round(sim.dock.sea.speed*2)/92:-1;
+  if(rate===motor.level)return;
+  motor.level=rate;
+  const t=audio.currentTime;
+  motor.buzz.frequency.setTargetAtTime(58+Math.max(0,rate)*98,t,.097);
+  motor.engine.gain.setTargetAtTime(sailing?.009+.023*rate:0,t,.073);
+  motor.foam.gain.setTargetAtTime(sailing?.155*rate:0,t,.098);
+}
 function toast(v){toastTime=1.05;text('toast',v)}
 function onEvent(type){
   world.event(type);
+  if(type==='ocean'||type==='inbound'){
+    hoverMap=0;drag=null;toast(label(type==='ocean'?'oceanStart':'inbound'));toastTime=1.94;
+    play(315,698,.31,.05,0,'triangle');play(474,948,.23,.026,.18);
+  }
+  if(type==='ramp'){toast(label(type));play(325,1175,.44,.048,0,'triangle')}
+  if(type==='splash')play(153,39,.35,.065,0,'triangle');
+  if(type==='fender'){toast(label(type));play(178,57,.26,.056,0,'triangle')}
+  if(type==='transfer'||type==='convoy'){
+    const v=sim.dock.sea;
+    if(type==='convoy'){
+      const best=record('relay',v.result);
+      toast((best?t(22):label(type))+'   '+fmt(v.result));toastTime=3.6;
+      [523,659,784,1046,1318].forEach((note,i)=>play(note,note,.38,.05,i*.113));
+    }else{toast(label(type)+'   '+v.passed+' / 3');play(616,897,.25);play(907,1220,.33,.038,.1)}
+  }
+
   if(type==='dock'){
     resetKeys();hoverMap=0;
     if(!sim.free){toast(label('dock'));toastTime=2.45}
@@ -113,6 +171,8 @@ function onEvent(type){
   }
 }
 function resetKeys(){
+  boostHeld=newHeat=false;
+  if(sim?.dock.sea.active)sim.dock.sea.orbit=0;
   keys.clear();jump=hold=interact=false;drag=null;touch.x=touch.z=0;touch.id=null;
   $('stick').lastElementChild.style.transform='';$('jump').classList.remove('hot');
 }
@@ -121,7 +181,7 @@ function setMode(m){
   $('veil').hidden=m==='home'||m==='play';
   document.querySelector('.tools').inert=!$('veil').hidden;
   $('home').inert=m!=='home';
-  if(world)world.resize();
+  soundOfWater();if(world)world.resize();
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
   if(!$('veil').hidden){$('sheet').scrollTop=0;$('proceed').focus({preventScroll:true})}
 }
@@ -137,8 +197,9 @@ function load(stage){
 }
 function raceKeys(stage){
   $('keys').dataset.dock='';
+  app.dataset.ocean='false';
   text('stage','0'+(stage+1)+'   /   '+names[stage]);
-  text('jump',t(4));
+  text('jump',t(4));$('jump').setAttribute('aria-label',t(4));
   $('keys').innerHTML='<kbd>'+(stage===2?'← →':'W A S D')+'</kbd>'+t(3)+'<kbd>SPACE</kbd>'+t(4)+(stage===2?'<kbd>E</kbd>'+t(5)+' · '+t(6):'');
 }
 function home(){total=nuts=quota=falls=0;practice=-1;district=ShiftSim.terminal();load(0);language();setMode('home');if(live)world.frame(.4,true)}
@@ -165,14 +226,15 @@ function dialog(which,tag,title,info,primary,callback){
 function pause(){
   if(mode!=='play'||sim.ended)return;
   if(sim.port){
-    dialog('pause',label('port'),t(15),label(isTouch?'touchGuide':'guide')+'\n\n'+$('mission').textContent,t(16),()=>setMode('play'));
+    const sea=sim.dock.sea.active;
+    dialog('pause',label(sea?'ocean':'port'),t(15),label(sea?(isTouch?'touchSea':'seaTip'):(isTouch?'touchGuide':'guide'))+'\n\n'+$('mission').textContent,t(16),()=>setMode('play'));
     if(!sim.free){text('restart',label('back'));$('restart').onclick=()=>{setMode('play');returnToCourse()}}
     return
   }
   dialog('pause',names[sim.stage],t(15),t(24)+'   '+fmt(total+sim.time)+'     /     '+t(23)+'   '+(falls+sim.falls)+'\n\n'+t(sim.stage===2?(isTouch?11:10):8+sim.stage),t(16),()=>setMode('play'));
 }
 function how(){
-  dialog('help','Night Shift',t(17),[t(27),t(isTouch?29:28),names[2]+' · '+t(isTouch?11:10),label(isTouch?'touchGuide':'guide')].join('\n\n'),t(26),()=>setMode('home'))
+  dialog('help','Night Shift',t(17),[t(27),t(isTouch?29:28),names[2]+' · '+t(isTouch?11:10),label(isTouch?'touchGuide':'guide'),label('toSea')+' '+label(isTouch?'touchSea':'seaTip')].join('\n\n'),t(26),()=>setMode('home'))
 }
 function record(key,v){
   const old=Number(read('best-'+key));
@@ -189,11 +251,76 @@ function finish(){
     '\n'+t(2)+'   '+fmt(Number(read('best-'+(practice<0?'all':practice)))||total);
   dialog('finish',personal?t(22):'Night Shift',practice<0?t(21):t(20),summary,t(39),()=>begin(practice))
 }
+// These instruments live in the existing dock HUD so deployed index pages
+// can use the new game scripts without changing any site navigation.
+$('dockHud').insertAdjacentHTML('beforeend',
+  '<div id="bearing"><i></i><b></b></div>'+
+  '<div id="gauge"><div><b id="speedValue">0</b><span id="unit"></span></div>'+
+  '<div class="rpm"><i></i></div><div class="power"><span></span><em><i></i></em></div></div>'+
+  '<button id="retrySea"></button>');
+let boostHeld=false,newHeat=false;
+function seaMap(g,canvas,d,p){
+  const v=d.sea,w=canvas.width,h=canvas.height,ox=w*.5,oy=h*.706;
+  const k=1.01,sn=Math.sin(d.turn),cs=Math.cos(d.turn);
+  const local=(x,z)=>[ox+k*((x-p.x)*cs-(z-p.z)*sn),oy+k*((x-p.x)*sn+(z-p.z)*cs)];
+  const point=(x,y,r,c)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=c;g.fill()};
+  g.save();g.fillStyle='#103440';g.fillRect(0,0,w,h);
+  g.strokeStyle='#7dd3d326';g.lineWidth=1.65;
+  for(const r of [52,104,156]){g.beginPath();g.arc(ox,oy,r,0,Math.PI*2);g.stroke()}
+  g.beginPath();g.moveTo(ox,0);g.lineTo(ox,h);g.moveTo(0,oy);g.lineTo(w,oy);g.stroke();
+  const target=v.ships[v.passed],tx=target?target.gx:ShiftSim.channel.x,tz=target?target.z:ShiftSim.channel.outer;
+  let [a,b]=local(tx,tz);
+  const scale=Math.min(1,(w*.5-15)/Math.max(.01,Math.abs(a-ox)),(b<oy?oy-16:h-oy-16)/Math.max(.01,Math.abs(b-oy)));
+  a=ox+(a-ox)*scale;b=oy+(b-oy)*scale;
+  g.lineWidth=3.5;g.strokeStyle='#ffce70';g.beginPath();g.moveTo(ox,oy);g.lineTo(a,b);g.stroke();
+  g.save();g.translate(ox,oy);g.rotate(d.turn);g.scale(k,k);g.translate(-p.x,-p.z);
+  const gate=ShiftSim.channel;
+  g.fillStyle='#668182';
+  for(const sign of [-1,1])g.fillRect(gate.x+sign*gate.half,gate.outer,sign*460,18);
+  for(const ramp of v.ramps)if(!ramp.used){
+    const x=ramp.x,z=ramp.z;
+    g.beginPath();g.moveTo(x-6,z+5);g.lineTo(x,z-4);g.lineTo(x+6,z+5);g.strokeStyle='#6ffff1';g.lineWidth=4;g.stroke();
+  }
+  for(const [i,q] of v.ships.entries()){
+    const x=q.x,z=q.z,t=q.length*.5,r=q.width*.5;
+    g.fillStyle=i===v.passed?'#e5ae62':i<v.passed?'#4f8385':'#cedfdb';
+    g.beginPath();g.moveTo(x-r,z+t);g.lineTo(x-r,z-t+12);g.lineTo(x,z-t);g.lineTo(x+r,z-t+12);g.lineTo(x+r,z+t);g.fill();
+    g.fillStyle='#335660';g.fillRect(x-r+2,z+t-12,r*2-4,5);
+  }
+  g.restore();point(a,b,12,'#ffc65366');point(a,b,7,'#ffdb79');
+  g.translate(ox,oy);g.rotate(d.turn-d.angle+Math.PI);
+  g.beginPath();g.moveTo(0,-17);g.lineTo(11,10);g.lineTo(0,6);g.lineTo(-11,10);g.closePath();
+  g.lineWidth=4;g.strokeStyle='#09262e';g.stroke();g.fillStyle='white';g.fill();g.restore();
+}
+function seaHud(d,p){
+  const v=d.sea,target=v.ships[v.passed],goal=ShiftSim.channel;
+  const dx=(target?target.gx:goal.x)-p.x,dz=(target?target.z:goal.outer)-p.z;
+  const angle=Math.atan2(dx,-dz)+d.turn;
+  text('stage',label('ocean'));
+  text('mission',v.passed+' / 3   ·   '+fmt(v.time));
+  const bearing=$('bearing');
+  bearing.firstElementChild.style.transform='rotate('+angle+'rad)';
+  const metres=Math.round(Math.hypot(dx,dz));
+  const name=target?'0'+target.number:'⚓';
+  const line=name+'  ·  '+metres+' '+label('metres');
+  if(bearing.lastElementChild.textContent!==line)bearing.lastElementChild.textContent=line;
+  text('objective',v.result?label('oceanDone')+'  '+fmt(Number(read('best-relay'))||v.result):
+    Math.cos(angle)<-.2?label('gateBehind'):isTouch&&v.time<5?label('touchSea'):label('seaGoal'));
+  text('speedValue',String(Math.round(v.speed*3.6)));text('unit',label('unit'));
+  const meter=$('gauge');meter.classList.toggle('boosting',v.boost);
+  meter.style.setProperty('--speed',v.speed/46);meter.style.setProperty('--charge',v.charge);
+  const power=meter.querySelector('.power span');if(power.textContent!==label('boost'))power.textContent=label('boost');
+  text('retrySea',(isTouch?'':'N  ·  ')+label('retrySea'));
+  text('use',(isTouch?'':'E  ·  ')+label('pier'));
+  text('jump',label('boost'));
+  $('jump').classList.toggle('hot',v.boost);
+}
 function mapDraw(d,p){
   const map=$('map'),g=map.getContext('2d');
   if(!g)return;
+  if(d.sea.active)return seaMap(g,map,d,p);
   const sailing=d.mode==='boat';
-  const k=sailing?4.48:5.78,x=a=>map.width/2+k*a,z=a=>(sailing?192:121)+k*(sailing?a+14:a);
+  const k=sailing?3.43:5.78,x=a=>map.width/2+k*a,z=a=>(sailing?213:121)+k*(sailing?a+14:a);
   function rect(a,b,w,h,fill){g.fillStyle=fill;g.fillRect(x(a)-w*k*.5,z(b)-h*k*.5,w*k,h*k)}
   function dot(pos,fill,r=7){g.fillStyle=fill;g.beginPath();g.arc(x(pos.x),z(pos.z),r,0,Math.PI*2);g.fill()}
   function letter(pos,str,color){
@@ -206,27 +333,38 @@ function mapDraw(d,p){
   if(!sailing){
     for(const c of d.crates)if(!c.done&&d.crates[d.carried]!==c)rect(c.x,c.z,2.9,2.9,'#f3b34b');
     letter(r.fork,'F','#ffc158');letter(r.switch,'☀','#fae4ac');letter(r.lift,'↑','#c6ffff');letter(r.crane,'↓',d.carried===null?'#ebebe0':'#ffd15a');
-  }else for(const b of d.buoys)dot(b,b.done?'#65a9a8':'#ffcb53',7.2);
+  }else{
+    rect(-19,-62,36,17,'#546c71');rect(30,-62,26,17,'#546c71');
+    rect(-9,-21,13,4,'#203039');letter({x:8,z:-68},'↑','#89ffea');
+    for(const b of d.buoys)dot(b,b.done?'#65a9a8':'#ffcb53',7.2);
+  }
   letter(r.berth,'⚓','#b7f7ff');
-  g.save();g.translate(x(p.x),z(p.z));g.rotate(d.turn);
+  g.save();g.translate(x(p.x),z(p.z));g.rotate(-d.turn);
   g.beginPath();g.moveTo(0,0);g.lineTo(-24,-31);g.lineTo(24,-31);g.closePath();g.fillStyle='#ffffff4d';g.fill();g.restore();
   dot(p,'#0d232c',11);dot(p,'#ffffff',7.5)
 }
 function dockHud(){
   const d=sim.dock,boat=d.mode==='boat',ride=d.mode!=='walk';
-  text('stage',label('port'));
-  text('mission',label('cargo')+'  '+d.delivered+'/3   ·   '+label('buoys')+'  '+d.beacons+'/5');
-  text('objective',label(boat?(d.beacons===5?'boatDone':'taskBoat'):ride?(d.delivered===3?'forkDone':d.carried===null?'taskFork':'taskCrane'):'taskWalk'));
+  const offshore=d.sea.active;
+  if(app.dataset.ocean!==String(offshore))app.dataset.ocean=String(offshore);
+  if(!offshore){
+    text('stage',label('port'));
+    text('mission',label('cargo')+'  '+d.delivered+'/3   ·   '+label('buoys')+'  '+d.beacons+'/5');
+    text('objective',label(boat?(d.beacons===5||sim.p.z< -42?'toSea':'taskBoat'):ride?(d.delivered===3?'forkDone':d.carried===null?'taskFork':'taskCrane'):'taskWalk'));
+    text('use',d.near?(isTouch?'':'E  ·  ')+label(d.near):'');
+    $('use').hidden=!d.near;
+    text('jump',ride?label('horn'):t(4));
+    $('jump').classList.remove('hot');
+  }else{seaHud(d,sim.p);$('use').hidden=false}
   text('backUp',(isTouch?'':'R  ·  ')+(sim.free?t(19):label('back')));
-  text('use',d.near?(isTouch?'':'E  ·  ')+label(d.near):'');
-  $('use').hidden=!d.near;
-  text('jump',ride?label('horn'):t(4));
-  $('jump').classList.remove('hot');
   $('keys').classList.remove('ready');
-  const sig=lang+'-'+d.mode;
+  const sig=lang+'-'+d.mode+'-'+offshore;
   if($('keys').dataset.dock!==sig){
+    $('jump').setAttribute('aria-label',$('jump').textContent);
     $('keys').dataset.dock=sig;
-    $('keys').innerHTML='<kbd>W A S D</kbd>'+t(3)+'<kbd>E</kbd>'+label('interact')+'<kbd>SPACE</kbd>'+(ride?label('horn'):t(4))+'<kbd>C</kbd>'+label('camera')
+    $('keys').innerHTML=offshore?
+      '<kbd>W S</kbd>'+label('speed')+'<kbd>A D</kbd>'+label('steer')+'<kbd>SPACE</kbd>'+label('boost')+'<kbd>C</kbd>'+label('camera'):
+      '<kbd>W A S D</kbd>'+t(3)+'<kbd>E</kbd>'+label('interact')+'<kbd>SPACE</kbd>'+(ride?label('horn'):t(4))+'<kbd>C</kbd>'+label('camera')
   }
   text('hint','');$('swing').hidden=true;
   if(d.time>=hoverMap||d.time<hoverMap-.11){mapDraw(d,sim.p);hoverMap=d.time+.053}
@@ -252,14 +390,16 @@ function bindOrbit(){
   const view=$('view');
   view.onpointerdown=e=>{
     if(mode!=='play'||!sim.port||drag)return;
-    drag={id:e.pointerId,x:e.clientX,angle:sim.dock.turn};
+    drag={id:e.pointerId,x:e.clientX,angle:sim.dock.sea.active?sim.dock.sea.orbit:sim.dock.turn};
     view.setPointerCapture(e.pointerId)
   };
   view.onpointermove=e=>{
     if(!drag||drag.id!==e.pointerId||!sim.port||mode!=='play')return;
-    sim.dock.turn=drag.angle-(e.clientX-drag.x)*.008;
+    const angle=drag.angle-(e.clientX-drag.x)*.008;
+    if(sim.dock.sea.active)sim.dock.sea.orbit=ShiftSim.clamp(angle,-Math.PI,Math.PI);
+    else sim.dock.turn=angle;
   };
-  view.onlostpointercapture=e=>{if(drag&&e.pointerId===drag.id)drag=null};
+  view.onlostpointercapture=e=>{if(drag&&e.pointerId===drag.id){drag=null;sim.dock.sea.orbit=0}};
   view.onwheel=e=>{
     if(mode==='play'&&sim.port){
       e.preventDefault();sim.dock.zoom=ShiftSim.clamp(sim.dock.zoom+e.deltaY*.001,.56,1.64)
@@ -295,8 +435,9 @@ function hud(){
 function input(){
   const down=(...c)=>c.some(k=>keys.has(k))?1:0;
   const result={x:touch.x+down('ArrowRight','KeyD')-down('ArrowLeft','KeyA'),
-    z:touch.z+down('ArrowDown','KeyS')-down('ArrowUp','KeyW'),hook:hold||down('KeyE'),jump,use:interact};
-  jump=interact=false;return result;
+    z:touch.z+down('ArrowDown','KeyS')-down('ArrowUp','KeyW'),hook:hold||down('KeyE'),jump,use:interact,
+    boost:boostHeld||down('Space','ShiftLeft','ShiftRight'),retry:newHeat};
+  jump=interact=newHeat=false;return result;
 }
 let measure=0,frames=0;
 function loop(ms){
@@ -319,7 +460,7 @@ function loop(ms){
       if(measure>3){if(frames/measure<34){world.setQuality(.72);low=true}frames=measure=0}
     }
   }
-  requestAnimationFrame(loop)
+  soundOfWater();requestAnimationFrame(loop)
 }
 function on(id,fn){$(id).onclick=fn}
 on('sound',()=>{enabled=!enabled;audioOn();save('audio',enabled?'yes':'no');$('sound').setAttribute('aria-pressed',enabled);play(750,990,.2)});
@@ -327,6 +468,7 @@ $('sound').setAttribute('aria-pressed',enabled);
 $('lang').onchange=()=>{lang=$('lang').value;save('lang',lang);language();$('lang').blur()};
 on('help',how);on('menu',home);on('pause',pause);on('proceed',()=>action());on('restart',()=>begin(practice));
 on('start',()=>begin());on('explore',()=>begin(-2));
+on('retrySea',()=>{if(mode==='play'&&sim.dock.sea.active)newHeat=true});
 on('backUp',returnToCourse);on('use',interactNow);on('lens',lens);
 on('toggle',()=>nav($('mobile').hidden));
 on('showModel',()=>{
@@ -364,9 +506,10 @@ window.addEventListener('keydown',e=>{
     if(mode==='home'&&!e.repeat&&(k==='Enter'||k==='Space')&&e.target===document.body){e.preventDefault();begin()}
     return
   }
-  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space','KeyE','KeyR','KeyC'].includes(k)){
+  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space','KeyE','KeyR','KeyC','KeyN','ShiftLeft','ShiftRight'].includes(k)){
     e.preventDefault();keys.add(k);
-    if(!e.repeat&&k==='Space')jump=true;
+    if(!e.repeat&&k==='KeyN'&&sim.dock.sea.active)newHeat=true;
+    if(!e.repeat&&k==='Space'&&!sim.dock.sea.active)jump=true;
     if(!e.repeat&&k==='KeyE'&&sim.port)interactNow();
     if(!e.repeat&&k==='KeyC'&&sim.port)lens();
     if(!e.repeat&&k==='KeyR'){
@@ -388,8 +531,13 @@ function stick(e){
   let x=(e.clientX-b.left)/b.width-.5,z=(e.clientY-b.top)/b.height-.5;
   const d=Math.hypot(x,z);
   if(d<.068){x=z=0}else{x/=d;z/=d}
-  if(Math.abs(x)<.24){x=0;z=Math.sign(z)}
-  if(Math.abs(z)<.24){z=0;x=Math.sign(x)}
+  if(sim.dock.sea.active){
+    // Keep analogue steering at speed without changing the other stages.
+    const pressure=Math.min(1,2.5*d);
+    x*=pressure;z*=pressure;
+    if(Math.abs(x)<.105)x=0;if(Math.abs(z)<.16)z=0;
+  }else if(Math.abs(x)<.24){x=0;z=Math.sign(z)}
+  if(!sim.dock.sea.active&&Math.abs(z)<.24){z=0;x=Math.sign(x)}
   touch.x=x;touch.z=z;
   $('stick').lastElementChild.style.transform='translate('+65*x+'%,'+65*z+'%)';
 }
@@ -398,7 +546,12 @@ $('stick').onpointermove=stick;
 $('stick').onlostpointercapture=e=>{if(e.pointerId===touch.id){touch.id=null;touch.x=touch.z=0;$('stick').lastElementChild.style.transform=''}};
 $('hook').onpointerdown=e=>{hold=true;$('hook').setPointerCapture(e.pointerId)};
 $('hook').onlostpointercapture=()=>hold=false;
-$('jump').onpointerdown=e=>{jump=true;e.preventDefault()};
+$('jump').onpointerdown=e=>{
+  if(sim.dock.sea.active){boostHeld=true;$('jump').setPointerCapture(e.pointerId)}
+  else jump=true;
+  e.preventDefault()
+};
+$('jump').onlostpointercapture=()=>{boostHeld=false};
 app.oncontextmenu=e=>e.preventDefault();
 window.addEventListener('resize',()=>{if(world){world.resize();app.dataset.dirty='1'}});
 $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();pause()});

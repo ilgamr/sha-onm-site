@@ -71,6 +71,105 @@ function center(n,pads){
   const a=pads[n.pad];return [a.x+n.dx,a.y+.95,a.z+n.dz];
 }
 // A shift shares one terminal across falls and stages. Only the race clock is paused.
+// The harbour and offshore scene share metres, the tide and one launch.
+// Forward along the channel is -Z. The breakwater has a real opening at x=8.
+const channel={x:8,half:9,inner:-53,outer:-72};
+const swells=[
+  [.128,.244,1.39,.36],[-.277,.124,-1.81,.224],[.495,.389,2.23,.108],[-.603,.82,2.74,.049]
+];
+const smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+const exposure=z=>smooth((-z-42)/56);
+function water(x,z,t){
+  let lift=0;
+  for(const w of swells)lift+=w[3]*Math.sin(w[0]*x+w[1]*z+w[2]*t);
+  return -.62+(.14+.86*exposure(z))*lift;
+}
+function voyage(){
+  // Speeds are in m/s. Each transfer lane is on the inboard side of its ship.
+  const ships=[[-10,-221,13,60,12,1],[49,-398,16,68,13,-1],[-34,-614,19,74,14,1]]
+    .map(([x,start,speed,length,width,side],i)=>({x,z:start,start,speed,length,width,side,gx:x+side*18,number:i+1}));
+  const ramps=[[8,-146],[8,-365],[30,-526],[13,-795],[-16,-1010],[-6,-1310],[22,-1575]]
+    .map(([x,z])=>({x,z,used:false}));
+  return {active:false,ships,ramps,time:0,result:0,passed:0,throttle:0,speed:0,bank:0,pitch:0,roll:0,
+    charge:1,boost:false,kick:0,air:0,up:0,splash:0,contact:0,orbit:0,look:0};
+}
+function launchPose(d,p){
+  const s=d.sea,t=d.time,x=p.x,z=p.z,sn=Math.sin(d.angle),cs=Math.cos(d.angle);
+  const bow=water(x+2.15*sn,z+2.15*cs,t),aft=water(x-2.15*sn,z-2.15*cs,t);
+  const rate=s.speed/46;
+  const pitch=Math.atan2(aft-bow,4.3)-.052*rate-.019*s.up;
+  const bank=(water(x+cs,z-sn,t)-water(x-cs,z+sn,t))*.38;
+  s.pitch=move(s.pitch,pitch,step*1.43);
+  s.roll=bank+s.bank;
+  p.y=.29+.5*(water(x,z,t)+.62)+.25*(bow+aft+1.24)+s.air+.097*rate;
+}
+function castOff(d,p,emit,retry=false){
+  const speed=retry?12:clamp(-p.vz,6,12.4);
+  if(retry){p.x=channel.x;p.z=channel.outer-.1}
+  const s=d.sea=voyage();
+  s.active=true;s.speed=s.throttle=speed;
+  d.turn=0;d.angle=p.facing=Math.PI;p.vx=0;p.vz=-speed;
+  d.zoom=1;launchPose(d,p);emit('ocean');
+}
+function sail(d,p,x,z,boost,retry,emit){
+  const s=d.sea,dt=step;
+  if(retry){castOff(d,p,emit,true);return}
+  if(!s.result)s.time+=dt;
+  s.contact=Math.max(0,s.contact-dt);s.kick=Math.max(0,s.kick-dt);
+  s.splash=Math.max(0,s.splash-dt);
+  // A retained throttle lets the player trim speed, then steer one-handed.
+  const helm=clamp(x,-1,1),lever=clamp(-z,-1,1);
+  s.throttle=clamp(s.throttle+lever*(lever<0?24:13)*dt,0,34);
+  s.boost=lever>-.2&&(s.kick>0||(boost&&s.charge>0&&s.throttle>2));
+  if(s.boost&&s.kick<=0)s.charge=Math.max(0,s.charge-dt*.205);
+  else if(!boost&&!s.boost)s.charge=Math.min(1,s.charge+dt*.028);
+  s.speed=move(s.speed,s.boost?46:s.throttle,dt*(s.boost?28:lever<0?31:16));
+  const ratio=s.speed/46,grip=s.air>0?.42:1;
+  d.angle-=helm*dt*(1.85-.88*ratio)*grip;
+  p.facing=d.angle;
+  const sn=Math.sin(d.angle),cs=Math.cos(d.angle);
+  s.bank=move(s.bank,helm*.31*ratio,dt*1.17);
+  s.look=move(s.look,s.orbit,dt*4);
+  d.turn=d.angle-Math.PI+s.look;
+  p.vx=sn*s.speed;p.vz=cs*s.speed;p.x+=p.vx*dt;p.z+=p.vz*dt;
+  if(s.air>0||s.up>0){
+    s.up-=17.5*dt;s.air+=s.up*dt;
+    if(s.air<=0){s.up=s.air=0;s.splash=.53;emit('splash')}
+  }
+  function bump(){
+    if(s.contact<=0){s.splash=.41;s.contact=1.1;s.throttle=s.speed=Math.min(s.speed,9);s.kick=0;emit('fender')}
+  }
+  // The solid coast outside the fairway prevents entering the scenery from behind.
+  if(p.z>=channel.outer&&Math.abs(p.x-channel.x)<=channel.half){
+    d.turn=Math.PI;d.angle=p.facing=0;p.vx=0;p.vz=Math.min(s.speed,12.4);
+    d.sea=voyage();p.z=channel.outer+.08;launchPose(d,p);emit('inbound');return
+  }
+  if(p.z>channel.outer&&Math.abs(p.x-channel.x)>channel.half){
+    p.z=channel.outer-.02;p.vz=0;bump();
+  }
+  for(const boat of s.ships){
+    boat.z-=boat.speed*dt;
+    // Rounded bows deflect the launch instead of trapping it against a flat stern.
+    const dx=p.x-boat.x,dz=p.z-boat.z,r=boat.width*.5+1.65;
+    const end=Math.max(0,Math.abs(dz)-boat.length*.5+r-2.5);
+    if(Math.abs(dx)<r&&dx*dx+end*end<r*r){
+      p.x=boat.x+(Math.sign(dx)||boat.side)*(Math.sqrt(r*r-end*end)+.04);p.vx=0;bump()
+    }
+  }
+  for(const ramp of s.ramps){
+    if(!ramp.used&&s.speed>12&&cs<-.38&&s.air===0&&Math.abs(p.x-ramp.x)<5.35&&Math.abs(p.z-ramp.z)<2.4){
+      ramp.used=true;s.up=7.55+ratio*1.85;s.kick=1.45;
+      s.charge=Math.min(1,s.charge+.43);emit('ramp');
+    }
+  }
+  const next=s.ships[s.passed];
+  if(next&&Math.abs(p.x-next.gx)<8.35&&Math.abs(p.z-next.z)<4.4){
+    s.passed++;s.charge=Math.min(1,s.charge+.32);
+    if(s.passed===s.ships.length){s.result=s.time;emit('convoy')}
+    else emit('transfer');
+  }
+  launchPose(d,p);
+}
 function terminal(){
   const places={
     crane:{x:-9,z:-12}, berth:{x:8,z:-15}, switch:{x:15,z:0},
@@ -87,7 +186,7 @@ function terminal(){
     [-14,4,2,2,1],[-14,2,2,2,1.92],[2,11,2.2,2.2,1.15],
     [15,-1.2,1.6,1,1.75],[-14,-15,1.25,1.6,12],[-4,-15,1.25,1.6,12]
   ].map(([x,z,w,d,h])=>({x,z,w,d,h}));
-  return {places,crates,buoys,blocks,mode:'walk',time:0,carried:null,lit:true,angle:0,near:'',lift:0,
+  return {places,crates,buoys,blocks,sea:voyage(),mode:'walk',time:0,carried:null,lit:true,angle:0,near:'',lift:0,
     forks:0,flash:0,delivered:0,beacons:0,turn:0,zoom:1,horn:0,loadAge:5,picked:-1};
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -102,7 +201,7 @@ function nearby(d,p){
   if(p.ground<0||d.lift>0)return '';
   return ['fork','berth','switch','lift'].find(k=>distance(p,d.places[k])<(k==='fork'?3.1:2.65))||'';
 }
-function walk(d,p,x,z,jump,use,emit,back,free){
+function walk(d,p,x,z,jump,use,emit,back,free,boost,retry){
   const dt=step,r=d.places;
   d.time+=dt;d.loadAge+=dt;d.horn-=dt;d.flash=Math.max(0,d.flash-dt);
   if(d.lift){
@@ -128,10 +227,10 @@ function walk(d,p,x,z,jump,use,emit,back,free){
       if(k==='fork'){
         d.mode='fork';p.x=r.fork.x;p.z=r.fork.z;d.angle=r.fork.angle;p.y=.89;
       }else if(k==='berth'){
-        d.mode='boat';p.x=r.berth.x;p.z=-21;d.angle=Math.PI;p.y=.24;
+        d.mode='boat';d.sea=voyage();d.turn=0;d.zoom=1;p.x=r.berth.x;p.z=-21;d.angle=Math.PI;p.y=.29;
       }else{
         d.mode='walk';p.y=0;
-        if(k==='moor'){p.x=r.berth.x;p.z=-14}
+        if(k==='moor'){d.sea=voyage();d.turn=0;d.zoom=1;p.x=r.berth.x;p.z=-14}
         else{
           // Step out on a clear side, even when parked against the quay wall.
           for(let i=0;i<12;i++){
@@ -145,6 +244,7 @@ function walk(d,p,x,z,jump,use,emit,back,free){
     }
   }
   const boat=d.mode==='boat',fork=d.mode==='fork',driving=fork||boat;
+  if(boat&&d.sea.active)return sail(d,p,x,z,boost,retry,emit);
   const cs=Math.cos(d.turn),sn=Math.sin(d.turn),dx=x*cs+z*sn,dz=z*cs-x*sn;
   const speed=(boat?12.4:fork?9.4:6.6)/Math.max(1,Math.hypot(dx,dz));
   const accel=boat?17:fork?31:p.ground<0?23:47;
@@ -156,10 +256,18 @@ function walk(d,p,x,z,jump,use,emit,back,free){
   }
   if(jump&&driving&&d.horn<0){d.horn=.68;emit(boat?'fogHorn':'beep')}
   if(boat){
-    const nx=clamp(p.x+dt*p.vx,-32,32),nz=clamp(p.z+dt*p.vz,-44,-19.55);
+    const sea=d.sea,gate=channel;
+    const nz=Math.min(-19.7,p.z+dt*p.vz);
+    const lane=p.z<gate.inner,span=lane?gate.half:30.9;
+    const cx=lane?gate.x:0;
+    const nx=clamp(p.x+dt*p.vx,cx-span,cx+span);
     if(p.z<=-25||Math.abs(nx+9)>8.4)p.x=nx;else p.vx=0;
-    if(nz<=-25||Math.abs(p.x+9)>8.4)p.z=nz;else p.vz=0;
-    p.y=.24+.075*Math.sin(d.time*3.1);
+    if(nz<gate.inner&&Math.abs(p.x-gate.x)>gate.half){
+      p.z=gate.inner+.001;p.vz=0;
+    }else if(nz<=-25||Math.abs(p.x+9)>8.4)p.z=nz;else p.vz=0;
+    if(p.z<gate.outer){castOff(d,p,emit);return}
+    sea.speed=Math.hypot(p.vx,p.vz);
+    launchPose(d,p);
     for(const b of d.buoys)if(!b.done&&distance(b,p)<2.85){
       b.done=true;d.beacons++;d.flash=.65;emit(d.beacons===d.buoys.length?'regatta':'buoy')
     }
@@ -205,7 +313,7 @@ function create(stage,emit=()=>{},dock=terminal()){
   spawn();
   function resume(){
     if(!game.port&&!game.respawn)return;
-    dock.lift=0;dock.mode='walk';
+    dock.lift=0;dock.mode='walk';dock.sea=voyage();
     game.port=false;game.respawn=0;game.pending=false;spawn();emit('spawn')
   }
   function enterPort(free=false){
@@ -227,7 +335,7 @@ function create(stage,emit=()=>{},dock=terminal()){
     if(stage!==2||p.swing||p.boost>0)return null;
     return hooks.find(h=>p.x>=h.edge-3.3 && p.x<h.x-.35 && p.y>h.base-2 && p.y<h.y-1)||null;
   }
-  function update({x=0,z=0,jump=false,hook=false,use=false}={}){
+  function update({x=0,z=0,jump=false,hook=false,use=false,boost=false,retry=false}={}){
     if(game.ended)return;
     const dt=step;
     if(game.respawn>0){
@@ -239,7 +347,7 @@ function create(stage,emit=()=>{},dock=terminal()){
       }
       return;
     }
-    if(game.port)return walk(dock,p,x,z,jump,use,emit,resume,game.free);
+    if(game.port)return walk(dock,p,x,z,jump,use,emit,resume,game.free,boost,retry);
     if(!game.started){
       if(!x&&!z&&!jump&&!hook)return;
       game.started=true;
@@ -322,6 +430,5 @@ function create(stage,emit=()=>{},dock=terminal()){
   }
   return Object.assign(game,{update,drop,enterPort,resume});
 }
-root.ShiftSim={create,step,center,clamp,terminal,groundAt,nearby};
+root.ShiftSim={create,step,center,clamp,terminal,groundAt,nearby,channel,swells,water,exposure};
 })(typeof window==='undefined'?globalThis:window);
-
