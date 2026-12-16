@@ -17,8 +17,6 @@ const copy={
  goalpallets:["Deliver 3 pallets","Доставь 3 палеты","运送 3 个货盘","سلّم ٣ منصات"],
  modecontainers:["Container Yard","Контейнеры","集装箱堆场","ساحة الحاويات"],
  goalcontainers:["Stack or drop cargo","Ставь или сбрасывай","堆放或抛入海中","كدّسها أو أسقطها"],
- modeclassic:["Port Crane","Портовый кран","港口起重机","رافعة الميناء"],
- goalclassic:["Classic · 90 seconds","Классика · 90 секунд","经典模式 · 90 秒","الكلاسيكية · ٩٠ ث"],
  modebuoys:["Buoy Hunt","Катер в порту","快艇寻标","سباق العوّامات"],
  goalbuoys:["Reach 5 buoys","Собери 5 буёв","通过 5 个浮标","اجتز ٥ عوّامات"],
  modereef:["Pearl Reef","Жемчужный риф","珍珠礁","شعاب اللؤلؤ"],
@@ -280,7 +278,7 @@ function resetKeys(){
 }
 function setMode(m){
   mode=m;app.dataset.mode=m;nav(false);app.dataset.dirty='1';resetKeys();acc=0;
-  $('veil').hidden=m==='home'||m==='play'||m==='classic';
+  $('veil').hidden=m==='home'||m==='play';
   document.querySelector('.tools').inert=!$('veil').hidden;
   $('home').inert=m!=='home';
   soundOfWater();if(world)world.resize();
@@ -317,7 +315,6 @@ function dialog(which,tag,title,info,primary,callback){
   text('restart',t(18));$('restart').onclick=()=>begin(practice,portEntry);
   text('overline',tag);text('headline',title);text('info',info);text('proceed',primary);
   $('menu').hidden=which==='help';$('restart').hidden=which!=='pause';
-  $('classic').hidden=which!=='help';
   $('medals').hidden=which!=='finish';
   $('splits').hidden=which!=='finish'||practice>=0;
   if(which==='finish'){
@@ -656,7 +653,7 @@ function loop(ms){
     if(toastTime>0){toastTime-=dt;if(toastTime<=0)text('toast','')}
     hud();
   }
-  if(!document.hidden&&mode!=='classic'){
+  if(!document.hidden){
     if((!menu||live)&&(running||(menu&&!motion)||app.dataset.dirty)){
       world.frame(dt,menu,!running&&(!menu||motion));delete app.dataset.dirty;
     }
@@ -695,27 +692,9 @@ $('studio').onpointermove=e=>{
 };
 $('studio').onlostpointercapture=()=>spin=null;
 document.addEventListener('pointerdown',e=>{if(!$('mobile').hidden&&!e.target.closest('.site-header'))nav(false)});
-// The original 2D crane runs in its own document, loaded only on demand.
-function openClassic(){
-  setMode('classic');
-  const frame=document.createElement('iframe'),embedded=$('classicOffline');
-  frame.id='craneGame';frame.title=label('modeclassic');
-  frame.name='night-shift-'+lang;frame.allowFullscreen=true;
-  if(embedded)frame.srcdoc=JSON.parse(embedded.textContent);
-  else frame.src=$('classic').href;
-  app.append(frame);frame.focus();
-}
-window.addEventListener('message',e=>{
-  const frame=$('craneGame');
-  if(!frame||e.source!==frame.contentWindow||e.data!=='night-shift:menu')return;
-  frame.remove();home();
-  document.querySelector('[data-go="classic"]').focus({preventScroll:true});
-});
-on('classic',e=>{if($('classicOffline')){e.preventDefault();openClassic()}});
 for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{
   const key=b.dataset.go;
-  if(key==='classic')openClassic();
-  else if(/^\d$/.test(key))begin(Number(key));
+  if(/^\d$/.test(key))begin(Number(key));
   else begin(-2,key);
 };
 $('full').hidden=!document.fullscreenEnabled;

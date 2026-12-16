@@ -1,439 +1,385 @@
-// Shanghai O&M mascot. All dimensions include the soles and use the game's metre scale.
+/* Articulated Shanghai O&M 3D plush panda mascot (Lite GLB + 17-bone PandaRig).
+   Loads offline from window.OM_PANDA_GLB (file:// & HTTP safe) and drives all
+   parkour, port, vehicle, Sky Hook rope, turntable, and Pearl Reef dive poses. */
 (function(root){
 'use strict';
-root.makePanda=function(T,brand){
-  const {PI:pi,sin,cos,abs,exp,sqrt,max,min,pow}=Math,tau=pi*2;
-  const clamp=x=>max(0,min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
-  let seed=13079;
-  const rand=()=>((seed=seed*16807%2147483647)-1)/2147483646;
-  function group(parent,x=0,y=0,z=0){
-    const o=new T.Group();o.position.set(x,y,z);if(parent)parent.add(o);return o;
-  }
-  const body=group(),anim=group(body),head=group(anim,0,1.615,.015);
-  const eyes=[],ears=[],arms=[],legs=[],boots=[],pile=[];
-  const vec=T.Vector3;
-  function mesh(parent,geometry,material,x=0,y=0,z=0){
-    const o=new T.Mesh(geometry,material);o.position.set(x,y,z);parent.add(o);return o;
-  }
-  const attr=(a,n=3)=>new T.Float32BufferAttribute(a,n);
-  function panel(parent,mat,nx,ny,sample,wrap=false){
-    const vert=[],uv=[],idx=[],rgb=[];
-    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
-      const u=i/nx,v=j/ny,[x,y,z,s=u,t=v,shade=1]=sample(u,v);
-      vert.push(x,y,z);uv.push(s,t);rgb.push(shade,shade,shade);
-      if(i&&j){const k=j*(nx+1)+i;idx.push(k-nx-2,k-nx-1,k,k-nx-2,k,k-1)}
-    }
-    const geo=new T.BufferGeometry();
-    geo.setAttribute('position',attr(vert));geo.setAttribute('uv',attr(uv,2));
-    geo.setAttribute('color',attr(rgb));geo.setIndex(idx);geo.computeVertexNormals();
-    if(wrap){
-      const ns=geo.attributes.normal,n=new vec(),r=new vec();
-      for(let j=0;j<=ny;j++){
-        const k=j*(nx+1);
-        n.fromBufferAttribute(ns,k).add(r.fromBufferAttribute(ns,k+nx)).normalize();
-        for(const i of [k,k+nx])ns.setXYZ(i,n.x,n.y,n.z);
-      }
-    }
-    return mesh(parent,geo,mat);
-  }
-  function oval(parent,mat,x,y,z,rx,ry,rz,detail=28,repeat=1){
-    const o=panel(parent,mat,detail,Math.ceil(detail*.65),(u,v)=>{
-      const a=tau*(u-.5),b=pi*(v-.5);
-      return [rx*sin(a)*cos(b),ry*sin(b),rz*cos(a)*cos(b),u*repeat,v*repeat*.65];
-    },true);o.position.set(x,y,z);return o;
-  }
-  function thread(parent,mat,pts,r,closed=false){
-    const path=new T.CatmullRomCurve3(pts.map(p=>new vec(...p.slice(0,3))),closed);
-    return mesh(parent,new T.TubeGeometry(path,max(14,pts.length*2),r,7,closed),mat);
-  }
-  function ring(parent,mat,sample,r,count=48){
-    return thread(parent,mat,Array.from({length:count},(_,j)=>sample(tau*j/count)),r,true);
-  }
-  function texture(w,h,draw,repeat=false){
-    const c=document.createElement('canvas');c.width=w;c.height=h;
-    draw(c.getContext('2d'),w,h);
-    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
-    if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping;
-    return t;
-  }
-  // Softbox and sunset light captured on a unit sphere. Three samples the
-  // map per pixel with the current view normal, even while the head turns.
-  function lighting(mid,top,low,rim,edge){
-    return texture(192,192,(g,w,h)=>{
-      const data=g.createImageData(w,h),p=data.data;
-      for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-        const x=((i+.5)/w-.5)/.495,y=(.5-(j+.5)/h)/.495,z=sqrt(max(0,1-x*x-y*y));
-        const a=y*.85-x*.35,light=clamp(a),shadow=clamp(-a-.06);
-        const b=pow(1-z,2.6),gold=pow(clamp(-x*.94+y*.31),3)*pow(1-z,1.28);
-        const glow=pow(clamp(-x*.94+y*.32),7)*pow(1-z,.48);
-        const sun=1.04*gold+.86*glow+.69*pow(clamp(y-.28*x),4)*pow(1-z,1.44);
-        const k=(w*j+i)*4;
-        for(let q=0;q<3;q++){
-          p[k+q]=mid[q]+(top[q]-mid[q])*light+(low[q]-mid[q])*shadow
-            +edge[q]*b+rim[q]*sun;
-        }
-        p[k+3]=255;
-      }
-      g.putImageData(data,0,0);
-    });
-  }
-  const ivory=lighting([216,189,174],[207,192,193],[132,98,73],[140,48,2],[15,18,18]);
-  const charcoal=lighting([29,25,26],[42,37,40],[14,11,14],[255,145,58],[40,36,36]);
-  const amber=lighting([247,164,18],[255,196,38],[119,55,6],[144,100,42],[22,7,9]);
-  const azure=lighting([0,141,196],[30,190,233],[3,68,90],[96,93,62],[5,14,27]);
-  const porcelain=lighting([229,204,190],[250,230,220],[162,128,119],[58,31,12],[14,12,12]);
-  function fabric(cap,map=null,gain=1,tone=0xffffff,vertexColors=true){
-    const m=new T.MeshMatcapMaterial({matcap:cap,map,vertexColors,color:tone,side:T.DoubleSide});
-    m.color.multiplyScalar(gain);return m;
-  }
-  // Tile short, broken fibres, combining a fine pile with longer tufts.
-  const tile=512,lint=new Float32Array(tile*tile);
-  function tuft(n,len,amp){
-    for(let i=0;i<n;i++){
-      const x=rand()*tile,y=rand()*tile,l=len*(.42+rand()*.94);
-      const slant=(rand()-.5)*1.24+.36*sin(y*.059+x*.045),bend=.54*rand();
-      const weight=(rand()-.53)*amp;
-      for(let j=0;j<l;j++){
-        const f=j/l,xx=x+slant*j+f*f*bend*j,lo=Math.floor(xx),k=((y+j)&511)*tile;
-        const q=weight*(1-abs(2*f-1)*.78);
-        lint[k+(lo&511)]+=q*(1-xx+lo);lint[k+((lo+1)&511)]+=q*(xx-lo);
-      }
-    }
-  }
-  tuft(16500,27,17);tuft(78000,9,37);
-  const grain=(x,y)=>lint[(x&511)+((y&511)<<9)];
-  const wool=texture(tile,tile,(g,w,h)=>{
-    const img=g.createImageData(w,h),p=img.data;
-    for(let i=0;i<lint.length;i++){
-      p[4*i]=p[4*i+1]=p[4*i+2]=216+lint[i]*1.64;p[4*i+3]=255;
-    }
-    g.putImageData(img,0,0);
-  },true);
-  const knit=texture(256,256,(g,w,h)=>{
-    const img=g.createImageData(w,h),p=img.data;
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-      const k=4*(x+y*w),a=tau*x/8,b=tau*y/8;
-      const loop=cos(a+.72*sin(b))*.52+.48*cos(b+1.3*cos(a));
-      p[k]=p[k+1]=p[k+2]=218+33*loop+28*(rand()-.5);p[k+3]=255;
-    }
-    g.putImageData(img,0,0);
-  },true);
-  const dark=fabric(charcoal,wool,1.39),snow=fabric(ivory,wool,1.37);
-  const yellow=fabric(amber,knit,1.32),blue=fabric(azure,knit,1.18),cream=fabric(porcelain,knit,1.32);
-  const binding=fabric(azure,null,.82,0xffffff,false),ochre=fabric(amber,null,.78,0xffffff,false);
-  const blackThread=fabric(charcoal,wool,.85,0xffffff,false);
-  // Fibres transmit warm backlight at grazing angles.
-  const filamentWhite=fabric(ivory);
-  const filamentDark=fabric(lighting([33,28,28],[50,43,46],[13,11,12],[255,200,85],[65,47,36]));
-  // Tapered strands grow in object space. A comb direction varies across
-  // each panel, so the fine silhouette follows the limbs through a stride.
-  filamentWhite.side=filamentDark.side=T.FrontSide;
-  function groom(obj,count,len,black=false,area=''){
-    const face=area==='face',sole=area==='sole';
-    const {position:pts,normal:normals}=obj.geometry.attributes,idx=obj.geometry.index.array;
-    const vert=new Float32Array(count*9),ns=new Float32Array(count*9),colors=new Float32Array(count*9);
-    const Idx=count*3>65535?Uint32Array:Uint16Array;
-    const order=new Idx(count*6),a=new vec(),n=new vec(),b=new vec(),side=new vec(),tip=new vec();
-    let j=0;
-    for(let i=0;i<count;i++){
-      const k=Math.floor(rand()*idx.length/3)*3,f=sqrt(rand()),v=rand();
-      a.set(0,0,0);n.set(0,0,0);
-      for(let z=0;z<3;z++){
-        const w=z===0?1-f:z===1?f*(1-v):f*v,id=idx[k+z];
-        a.addScaledVector(b.fromBufferAttribute(pts,id),w);
-        n.addScaledVector(b.fromBufferAttribute(normals,id),w);
-      }
-      n.normalize();
-      const {x,y,z}=a;
-      if(sole&&y<-.106&&abs(x)<.113&&z<.123&&z>-.095)continue;
-      if(face&&z>0&&abs(x)<.154&&y<-.048&&y>-.229)continue;
-      const patch=face&&z>0&&abs(y+.04)<.214&&mask(x,y)<1+(rand()-.5)*.033;
-      const l=len*(.42+rand()*.88);
-      const flow=.31*sin(y*47+z*31+sin(x*39))+.24*sin(x*63-z*83);
-      const spread=face?Math.tanh(9*x)*.84:0;
-      side.set(rand()-.5,rand()-.5,rand()-.5).cross(n).normalize().multiplyScalar(.0013+rand()*.0016);
-      tip.set(spread+rand()-.5+flow,rand()-1.1,rand()-.5+flow);
-      tip.addScaledVector(n,-tip.dot(n)).multiplyScalar(l).addScaledVector(n,l*.76).add(a);
-      a.addScaledVector(n,-.0014);
-      b.copy(a).sub(side).toArray(vert,j*9);b.copy(a).add(side).toArray(vert,j*9+3);
-      tip.toArray(vert,j*9+6);
-      n.x+=(rand()-.5)*.18;n.y+=(rand()-.5)*.18;n.z+=(rand()-.5)*.15;n.normalize();
-      const base=patch?.007+.019*rand():black?.41+rand()*1.32:.58+rand()*.5;
-      for(let q=0;q<3;q++){
-        const m=j*9+3*q;
-        n.toArray(ns,m);colors[m]=colors[m+1]=colors[m+2]=base*(q===2?1.36:.88);
-      }
-      const m=3*j,k0=6*j++;
-      order[k0]=order[k0+3]=m;order[k0+1]=order[k0+5]=m+1;order[k0+2]=order[k0+4]=m+2;
-    }
-    const g=new T.BufferGeometry();
-    g.setAttribute('position',new T.BufferAttribute(vert,3));g.setAttribute('normal',new T.BufferAttribute(ns,3));
-    g.setAttribute('color',new T.BufferAttribute(colors,3));g.setIndex(new T.BufferAttribute(order.subarray(0,j*6),1));
-    pile.push(mesh(obj,g,black?filamentDark:filamentWhite));
-  }
-  // The jaw is wider than the crown. The muzzle, cheek pads and eye sockets
-  // are continuous with the head, rather than intersecting ellipsoids.
-  const H=.507;
-  const breadth=f=>.696*(1-.163*f+.096*f*f+.307*max(0,-f)**4);
-  const depth=f=>.535*(1-.11*f+.075*f*f);
-  function mask(x,y){
-    const h=(y+.04)/.202,q=(abs(x)-.351+.094*h)/(.162-.014*h);
-    return h*h+q*q-.19*h*h*q*q;
-  }
-  function relief(x,y){
-    const ax=abs(x);
-    const snout=.098*exp(-x*x/.045-(y+.115)**2/.016);
-    const pads=.046*exp(-((ax-.073)**2)/.008-(y+.171)**2/.007);
-    const eyes=.042*exp(-((ax-.249)**2)/.011-(y+.034)**2/.009);
-    const cheeks=.023*exp(-((ax-.293)**2)/.038-(y+.222)**2/.015);
-    return snout+pads+cheeks-eyes;
-  }
-  const fold=(x,y)=>.005*exp(-x*x/.00024)*smooth((y+.001)*7);
-  const front=(x,y)=>{
-    const f=y/H;
-    return depth(f)*sqrt(max(0,1-f*f-(x/breadth(f))**2))+relief(x,y)-fold(x,y);
+const {sin,cos,abs,min,max,exp,PI:pi}=Math;
+const smooth=x=>{const t=max(0,min(1,x));return t*t*(3-2*t)};
+
+const MODEL_SCALE=2.10;
+
+// Lightweight procedural studio/harbor environment map for glossy eye catchlights
+// and soft twilight plush fill without modifying the shared scene environment.
+function makeStudioEnv(T){
+  const c=document.createElement('canvas');
+  c.width=256;c.height=128;
+  const g=c.getContext('2d');
+  const sky=g.createLinearGradient(0,0,0,128);
+  sky.addColorStop(0,'#27425d');
+  sky.addColorStop(0.36,'#536e86');
+  sky.addColorStop(0.50,'#c99c74');
+  sky.addColorStop(0.56,'#6a6772');
+  sky.addColorStop(1,'#24323f');
+  g.fillStyle=sky;
+  g.fillRect(0,0,256,128);
+  const softbox=(x,y,rx,ry,col,a)=>{
+    g.save();
+    g.translate(x,y);
+    g.scale(1,ry/rx);
+    const gr=g.createRadialGradient(0,0,0,0,0,rx);
+    gr.addColorStop(0,`rgba(${col},${a})`);
+    gr.addColorStop(0.55,`rgba(${col},${a*0.65})`);
+    gr.addColorStop(1,`rgba(${col},0)`);
+    g.fillStyle=gr;
+    g.beginPath();g.arc(0,0,rx,0,pi*2);g.fill();
+    g.restore();
   };
-  function hood(u,v){
-    const a=tau*(u-.5),b=pi*(v-.5),f=sin(b),y=f*H,x=breadth(f)*cos(b)*sin(a);
-    const z=depth(f)*cos(b)*cos(a),tuck=fold(x,y);
-    const ear=.31*exp(-((abs(x)-.509)**2+(y-.335)**2+(z+.06)**2)/.05);
-    return [x,y-tuck*f,z+(z>0?relief(x,y):0)-tuck*cos(a)*cos(b),u,v,1-ear];
-  }
-  // A wraparound pattern shares the surface coordinates with the eyes and
-  // nose. Fine and coarse pile meet at an irregular stitched black edge.
-  const skin=texture(2048,1024,(g,w,h)=>{
-    const img=g.createImageData(w,h),p=img.data,rad=new Float32Array(w);
-    for(let x=0;x<w;x++)rad[x]=sin(tau*((x+.5)/w-.5));
-    for(let j=0;j<h;j++){
-      const angle=pi*(.5-(j+.5)/h),f=sin(angle),y=H*f,span=breadth(f)*cos(angle);
-      for(let i=0;i<w;i++){
-        const k=(j*w+i)*4,x=rad[i]*span,ax=abs(x),facial=i>w*.25&&i<w*.75;
-        const root=i+((y*100+17)*Math.tanh(8*x)|0);
-        const t=grain(root,j)+.42*grain(root>>1,j>>1)+.19*grain(i*2,j*2);
-        const h1=facial&&abs(y+.044)<.235?mask(x,y):2;
-        const border=.028*grain(i,j)/14+.066*(rand()-.5);
-        const dark=smooth((1.052+border-h1)*10);
-        let l=219+.8*t;
-        if(ax<.045&&y>(facial?.006:-.44)){
-          const seam=.0043+.0012*sin(j*.26);
-          l-=36*exp(-x*x/(seam*seam))*(.72+.27*sin(j*.6))*smooth((y+(facial?-.006:.44))*10);
-        }
-        if(facial&&ax<.31&&y<.16){
-          l-=19*exp(-x*x/.006-(y+.116)**2/.003);
-          l+=25*exp(-x*x/.024-(y+.086)**2/.0095);
-          const curve=(ax-.064)/.07;
-          if(ax<.156&&y<-.12)l-=58*exp(-((y+.209-.032*curve*curve)**2)/.00019)*smooth((.156-ax)*60);
-        }
-        l-=13*max(0,1-abs(1-h1)*4);
-        const ink=max(6,30+t*.81);
-        p[k]=l*(1-dark)+ink*dark;p[k+1]=l*(1-dark)+ink*.98*dark;
-        p[k+2]=l*(1-dark)+ink*1.06*dark;p[k+3]=255;
-      }
+  // Bright overhead-front catchlights so the glossy black eyes sparkle crisply
+  softbox(96,34,26,18,'255,250,240',1.0);
+  softbox(172,38,20,14,'225,244,255',0.88);
+  softbox(128,16,44,14,'255,255,255',0.55);
+  softbox(28,56,28,16,'255,196,136',0.65);
+  softbox(228,54,24,14,'158,220,255',0.55);
+  const tex=new T.CanvasTexture(c);
+  tex.mapping=T.EquirectangularReflectionMapping;
+  tex.colorSpace=T.SRGBColorSpace;
+  tex.needsUpdate=true;
+  return tex;
+}
+
+// Dedicated deep-obsidian reflection map for Mat_EyeBlack: pitch-black dome with
+// crisp, small studio catchlights so the plush eyes stay jet-black and sparkly.
+function makeEyeEnv(T){
+  const c=document.createElement('canvas');
+  c.width=256;c.height=128;
+  const g=c.getContext('2d');
+  g.fillStyle='#020305';
+  g.fillRect(0,0,256,128);
+  const dot=(x,y,r,a)=>{
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,`rgba(255,255,255,${a})`);
+    gr.addColorStop(0.55,`rgba(255,253,248,${a*0.85})`);
+    gr.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=gr;
+    g.beginPath();g.arc(x,y,r,0,pi*2);g.fill();
+  };
+  // Primary upper-front key catchlights (visible from front & 3/4 angles)
+  dot(112,34,11,1.0);
+  dot(148,36,8,0.85);
+  // Subtle lower rim glint
+  dot(94,78,5,0.35);
+  dot(164,76,4,0.30);
+  const tex=new T.CanvasTexture(c);
+  tex.mapping=T.EquirectangularReflectionMapping;
+  tex.colorSpace=T.SRGBColorSpace;
+  tex.needsUpdate=true;
+  return tex;
+}
+
+function decodeBase64ToArrayBuffer(b64){
+  const bin=atob(b64);
+  const len=bin.length;
+  const bytes=new Uint8Array(len);
+  for(let i=0;i<len;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+root.makePanda=function(T,brand){
+  const body=new T.Group(),anim=new T.Group();
+  body.add(anim);
+
+  // Sky Hook rope anchor compatibility: port.js reads
+  // model.arms[0].localToWorld(new T.Vector3(0, -0.46, 0.02))
+  const armAnchorR=new T.Object3D();
+  const armAnchorL=new T.Object3D();
+  armAnchorR.position.set(-0.38,1.02,0.02);
+  armAnchorL.position.set(0.38,1.02,0.02);
+  anim.add(armAnchorR,armAnchorL);
+  const arms=[armAnchorR,armAnchorL];
+
+  // State shared with async GLB parse completion
+  const bones={};
+  const boneMeta={};
+  let glbRoot=null,pawTipR=null,pawTipL=null;
+  let kit=null,visor=null,flippers=[],eyelids=[];
+  let ready=false;
+  let lastPoseArgs=null;
+
+  // Scratch math objects (zero per-frame GC allocations)
+  const _eul=new T.Euler(0,0,0,'XYZ');
+  const _qDelta=new T.Quaternion();
+  const _qTmp=new T.Quaternion();
+  const _vTmp=new T.Vector3();
+  const _vPaw=new T.Vector3();
+
+  function cacheBoneRest(bone,parentWorldQuat){
+    const restQuat=bone.quaternion.clone();
+    const restPos=bone.position.clone();
+    const restWorldQuat=parentWorldQuat.clone().multiply(restQuat);
+    const restWorldQuatInv=restWorldQuat.clone().invert();
+    const parentRestWorldQuatInv=parentWorldQuat.clone().invert();
+    bones[bone.name]=bone;
+    boneMeta[bone.name]={
+      restQuat,
+      restPos,
+      restWorldQuat,
+      restWorldQuatInv,
+      parentRestWorldQuatInv
+    };
+    for(const child of bone.children){
+      if(child.isBone)cacheBoneRest(child,restWorldQuat);
     }
-    g.putImageData(img,0,0);
-  });
-  const face=panel(head,fabric(ivory,skin,1.31),152,88,hood,true);
-  face.name='face';groom(face,42000,.016,false,'face');
-  function lensMap(sign){
-    return texture(256,256,g=>{
-      function dot(x,y,r,c){
-        g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill();
-      }
-      g.fillStyle='#261d20';g.fillRect(0,0,256,256);
-      const satin=g.createLinearGradient(0,4,0,247);
-      satin.addColorStop(0,'#f5e3d7');satin.addColorStop(.6,'#c3a698');satin.addColorStop(1,'#503b33');
-      dot(128,128,124,satin);g.lineWidth=2;
-      for(let i=0;i<90;i++){
-        const a=i*tau/90;g.strokeStyle=i%2?'#47312be0':'#fff3e26a';
-        g.beginPath();g.moveTo(128+104*cos(a),128+104*sin(a));
-        g.lineTo(128+125*cos(a+.016),128+125*sin(a+.016));g.stroke();
-      }
-      g.translate(-sign*13,6);
-      const iris=g.createLinearGradient(0,15,0,237);
-      iris.addColorStop(0,'#0b0a0f');iris.addColorStop(.52,'#090707');iris.addColorStop(1,'#2b1913');
-      dot(128,128,112,iris);dot(128,130,97,'#0c0808');
-      const sky=g.createRadialGradient(124,28,0,124,52,117);
-      sky.addColorStop(0,'#465365');sky.addColorStop(.46,'#202a35');sky.addColorStop(1,'#15101a00');
-      g.fillStyle=sky;g.beginPath();g.ellipse(128,105,99,84,0,0,tau);g.fill();
-      // A soft, uneven skyline inside the glass, below the catchlight.
-      g.save();g.beginPath();g.arc(128,130,96,0,tau);g.clip();
-      g.fillStyle='#0b080ab0';g.beginPath();g.moveTo(18,96);
-      for(let i=0;i<26;i++){
-        const x=20+i*9,y=99+13*sin(i*.66)+5*cos(4*i)-.0016*(x-128)**2;
-        g.lineTo(x,y);g.lineTo(x+9,y);
-      }
-      g.lineTo(243,163);g.lineTo(18,163);g.fill();
-      g.strokeStyle='#95704a25';g.lineWidth=6;
-      g.beginPath();g.arc(128,129,93,.61,1.86);g.stroke();g.restore();
-      const x=128-sign*34;
-      dot(x,73,29,'#fff3df1a');dot(x,73,16.8,'#fff9eb');dot(x-3,71,11,'#ffffff');
+  }
+
+  // Apply intuitive character-space rotation (Y-up: +X Left, +Y Up, +Z Forward)
+  // conjugated cleanly into the bone's rest-pose local space so bone rolls never twist.
+  function poseBone(name,rx,ry,rz,order='XYZ',dx=0,dy=0,dz=0){
+    const b=bones[name],m=boneMeta[name];
+    if(!b||!m)return;
+    _eul.set(rx,ry,rz,order);
+    _qDelta.setFromEuler(_eul);
+    // Q_local = Q_rest * (Q_rest_world^-1 * Q_delta * Q_rest_world)
+    _qTmp.copy(m.restWorldQuatInv).multiply(_qDelta).multiply(m.restWorldQuat);
+    b.quaternion.copy(m.restQuat).multiply(_qTmp);
+    if(dx||dy||dz){
+      _vTmp.set(dx,dy,dz).applyQuaternion(m.parentRestWorldQuatInv);
+      b.position.copy(m.restPos).add(_vTmp);
+    }else{
+      b.position.copy(m.restPos);
+    }
+  }
+
+  // Create a character-aligned attachment frame (+X Left, +Y Up, +Z Forward) rigidly
+  // parented to a bone's head so diving accessories & eyelids follow skinning seamlessly.
+  function makeBoneFrame(boneName){
+    const b=bones[boneName],m=boneMeta[boneName];
+    const g=new T.Group();
+    if(b&&m){
+      g.quaternion.copy(m.restWorldQuatInv);
+      b.add(g);
+    }
+    return g;
+  }
+
+  function buildAccessories(){
+    const sphere=new T.SphereGeometry(1,16,12);
+    const oval=(parent,mat,x,y,z,rx,ry,rz)=>{
+      const m=new T.Mesh(sphere,mat);
+      m.position.set(x,y,z);
+      m.scale.set(rx,ry,rz);
+      parent.add(m);
+      return m;
+    };
+    const addMesh=(parent,geo,mat,x=0,y=0,z=0)=>{
+      const m=new T.Mesh(geo,mat);
+      m.position.set(x,y,z);
+      parent.add(m);
+      return m;
+    };
+
+    // Soft charcoal plush upper-eyelid caps for the natural 5.4s blink cycle
+    const headFrame=makeBoneFrame('Head');
+    const lidMat=new T.MeshStandardMaterial({
+      color:0x141517,
+      roughness:0.94,
+      metalness:0.0
     });
-  }
-  for(const s of [-1,1]){
-    const ear=group(head,s*.508,.338,-.059);ears.push(ear);
-    const shell=oval(ear,dark,0,0,0,.235,.246,.168,36,1.35);
-    groom(shell,5700,.023,true);
-    const eye=group(head,s*.25,-.029,front(.25,-.029)+.009);
-    eyes.push(eye);
-    panel(eye,new T.MeshBasicMaterial({map:lensMap(s)}),48,12,(u,v)=>{
-      const a=-tau*u,b=v*pi/2,x=cos(a)*sin(b),y=sin(a)*sin(b);
-      return [.072*x,.079*y,.056*cos(b),.5+.5*x,.5+.5*y];
-    },true);
-    const smile=[[0,-.185],[.029,-.201],[.064,-.209],[.099,-.204],[.126,-.186],[.138,-.165]]
-      .map(([x,y])=>[s*x,y,front(x,y)+.007]);
-    thread(head,blackThread,smile,.0074);
-    oval(head,dark,...smile[5],.0078,.0082,.008,12);
-  }
-  const nose=panel(head,dark,48,24,(u,v)=>{
-    const a=tau*(u-.5),b=pi*(v-.5),k=sin(b),x=.069*sin(a)*cos(b)*(1+.385*k),y=-.091+.046*k;
-    return [x,y,front(x,y)+.008+.038*cos(a)*cos(b),.45*u,.22*v];
-  },true);
-  groom(nose,360,.003,true);
-  thread(head,blackThread,[-.12,-.14,-.164,-.185].map(y=>[0,y,front(0,y)+.007]),.0071);
-  // Stuffed belly, piqué shirt and two folded lapels.
-  const belly=oval(anim,snow,0,.535,-.01,.497,.288,.394,52,2.55);
-  // Contact darkening below the rolled hem and alongside the stuffed thighs.
-  const bellyGeo=belly.geometry.attributes;
-  for(let i=0;i<bellyGeo.position.count;i++){
-    const x=abs(bellyGeo.position.getX(i)),y=bellyGeo.position.getY(i);
-    const shade=.94-.47*smooth((y+.065)*10)-.19*exp(-((x-.24)**2+(y+.177)**2)/.014);
-    bellyGeo.color.setXYZ(i,shade,shade,shade);
-  }
-  groom(belly,5200,.015);
-  oval(anim,fabric(ivory,wool,.72),0,1.138,.024,.319,.144,.326,34,1.74);
-  const tail=oval(anim,snow,0,.432,-.393,.106,.108,.123);
-  groom(tail,760,.014);
-  const hemAt=a=>.566-.031*sin(a)+.039*sin(a)**2-.011*sin(2*a);
-  const breast=(x,y)=>.416-.69*x*x-.68*(y-.802)**2;
-  function polo(a,v){
-    const ca=cos(a),sa=sin(a),side=abs(sa);
-    const crease=side**2*sin(pi*v)*(.018*sin(15*v+sa*2+5*ca)+.01*sin(24*v-4*sa+8*ca));
-    const hem=hemAt(a);
-    const y=hem+(1.148-hem)*v;
-    const r=.518+.018*sin(v*pi*2)-.105*v**3+crease;
-    const x=sa*r,z=.782*r*ca;
-    const blend=ca<0?0:smooth((.238-Math.hypot(x,y-.804))/.075);
-    const collarShadow=.51*exp(-((y-1.066-.039*ca)**2)/.009)+.34*exp(-((abs(x)-.24)**2+(y-.994)**2)/.009);
-    const armpit=.38*exp(-((abs(x)-.468)**2+z*z+(y-.935)**2)/.047);
-    const edge=ca>0?.48*exp(-((Math.hypot(x-.005,y-.789)-.144)**2)/.00054):0;
-    return [x,y,z+blend*(breast(x,y)-z),(a/tau+.5)*11,v*2.25,max(.14,1-collarShadow-armpit-edge)];
-  }
-  panel(anim,yellow,96,40,(u,v)=>polo((u-.5)*tau,v),true);
-  const cuff=fabric(amber,knit,1.31,0xffffff,false);
-  ring(anim,cuff,a=>polo(a,0),.019,80);
-  ring(anim,ochre,a=>polo(a,.052),.0033,80);
-  // Follow the shirt's creases all the way around the nape.
-  function collar(u,v){
-    const a=1.33+u*(tau-2.66),ca=cos(a),hem=hemAt(a);
-    const lower=1.013+.043*(1+ca)+.104*smooth((ca+.32)/.55);
-    const y=lower+(1.214-lower)*v;
-    const [x,,z]=polo(a,clamp((y-hem)/(1.148-hem)));
-    const r=1.037+.019*sin(pi*v)-.068*smooth((y-1.15)*16);
-    return [x*r,y,z*r,u*6.6,y*4.15,.84-.55*v];
-  }
-  panel(anim,blue,68,10,collar);
-  thread(anim,binding,Array.from({length:41},(_,j)=>collar(j/40,0)),.005);
-  for(const s of [-1,1]){
-    function lapel(u,v){
-      const x=(.019+.402*u)*(1-v)+(.197+.025*u)*v+.014*sin(pi*v);
-      const y=(1.052+.153*u)*(1-v)+(.955-.004*u)*v+.018*sin(pi*v)+.037*sin(pi*u)*(1-v);
-      const z=.42-1.15*x*x+.023*sin(pi*v)+.028*v+.012*sin(pi*u)*(1-v);
-      return [x*s,y,z,(x+u*.025)*3.8,y*4.15,.32+.62*smooth(1.8*v)+.03*sin(pi*u)];
+    const lidGeo=new T.SphereGeometry(0.0415,16,10,0,pi*2,0,pi*0.58);
+    eyelids=[];
+    for(const s of [-1,1]){
+      // Eye center in glTF: (±0.105, 0.723, +0.191), Head bone head: (0, 0.575, +0.004)
+      const pivot=new T.Group();
+      pivot.position.set(s*0.105,0.148,0.187);
+      pivot.rotation.y=s*0.20;
+      const cap=new T.Mesh(lidGeo,lidMat);
+      cap.scale.set(1.04,1.04,0.98);
+      pivot.add(cap);
+      pivot.visible=false;
+      headFrame.add(pivot);
+      eyelids.push(pivot);
     }
-    panel(anim,blue,22,14,lapel);
-    const seam=[...Array.from({length:12},(_,i)=>lapel(0,i/12)),
-      lapel(0,1),lapel(.6,1),...Array.from({length:13},(_,i)=>lapel(1,1-i/12))];
-    thread(anim,binding,seam,.0072);
-    thread(anim,ochre,[[s*.053,.944,.409],[s*.053,.998,.401],[s*.053,1.053,.39]],.0028);
-  }
-  oval(anim,yellow,0,.998,.399,.04,.04,.015,18);
-  oval(anim,fabric(porcelain),0,1,.411,.032,.032,.012,22);
-  for(const s of [-1,1])for(const d of [-1,1])oval(anim,dark,s*.008,1+d*.007,.423,.004,.004,.002,10);
-  // One sewn badge, on the chest only, using the actual transparent O&M asset.
-  const crest=group(anim,0,.80,0);crest.name='O&M / chest';
-  function emblem(mat,dz){
-    panel(crest,mat,56,9,(u,v)=>{
-      const a=-tau*u,x=.139*v*cos(a),y=.139*v*sin(a),ink=mat.map===brand;
-      return [x,y,breast(x,y+.8)+dz,.5+x/(ink?.278:.24),.5+y/(ink?.278:.24)];
-    },true);
-  }
-  emblem(cream,.005);
-  const print=fabric(porcelain,brand,1.04);print.alphaTest=.34;
-  emblem(print,.008);
-  ring(crest,fabric(azure,null,.91,0x91c4ba,false),a=>{
-    const x=.137*cos(a),y=.137*sin(a);return [x,y,breast(x,y+.8)+.007];
-  },.0074);
-  for(const s of [-1,1]){
-    const arm=group(anim,s*.405,1.042,.002);arms.push(arm);
-    const paw=oval(arm,dark,0,-.306,.006,.159,.261,.16,36,1.32);
-    groom(paw,2650,.015,true);
-    panel(arm,yellow,44,18,(u,v)=>{
-      const a=u*tau,r=.173+.013*sin(pi*v)+.008*sin(a*3+v*7)*v;
-      return [r*sin(a),-.192+.273*v,r*cos(a),u*3.9,v*1.06,.96+.04*cos(a*3)];
-    },true);
-    oval(arm,yellow,0,.062,0,.169,.122,.172,28,3.48);
-    panel(arm,yellow,44,5,(u,v)=>{
-      const a=u*tau,r=.177+.004*sin(pi*v);
-      return [sin(a)*r,-.208+.064*v,cos(a)*r,u*5.5,v*.11];
-    },true);
-    // Fold the sleeve in around the forearm to close the underside.
-    panel(arm,yellow,44,3,(u,v)=>{
-      const a=u*tau,r=.175-.054*v;
-      return [sin(a)*r,-.205+.02*v,cos(a)*r,u*5.5,v*.16,.68-.54*v];
-    },true);
-    ring(arm,ochre,a=>[.178*sin(a),-.151,.178*cos(a)],.003);
-    ring(arm,cuff,a=>[.175*sin(a),-.205,.175*cos(a)],.007);
-    const leg=group(anim,s*.236,.502,.007);legs.push(leg);
-    const shin=oval(leg,dark,0,-.11,.014,.198,.308,.216,38,1.52);
-    groom(shin,2100,.015,true);
-    const boot=group(leg,0,-.311,.046);boots.push(boot);
-    const foot=oval(boot,dark,0,0,0,.192,.189,.246,40,1.43);
-    const footColors=foot.geometry.attributes;
-    for(let i=0;i<footColors.position.count;i++){
-      const y=footColors.position.getY(i),q=1-.4*exp(-((y+.122)**2)/.00022)-.24*smooth(y*8);
-      footColors.color.setXYZ(i,q,q,q);
+
+    // Pearl Reef diving gear — mounted on Head, Chest, Foot_R, Foot_L bone frames
+    const rubber=new T.MeshPhongMaterial({color:0x053745,shininess:24});
+    const trim=new T.MeshPhongMaterial({color:0xffb625,shininess:36});
+    const vinyl=new T.MeshPhongMaterial({color:0x099cb8,shininess:52});
+    const lens=new T.MeshPhongMaterial({color:0x89ebff,transparent:true,opacity:0.22,depthWrite:false,shininess:86});
+
+    visor=new T.Group();
+    headFrame.add(visor);
+    for(const s of [-1,1]){
+      const glass=new T.Group();
+      glass.position.set(s*0.106,0.148,0.232);
+      glass.rotation.y=s*0.27;
+      const rim=addMesh(glass,new T.TorusGeometry(0.072,0.013,8,28),trim);
+      rim.scale.x=1.14;
+      oval(glass,lens,0,0,0.004,0.080,0.068,0.016);
+      visor.add(glass);
+      // Side strap clips hugging the plush cheeks
+      oval(visor,vinyl,s*0.280,0.150,0.036,0.030,0.022,0.105);
     }
-    groom(foot,3200,.016,true,'sole');
-    function pad(cx,cz,rx,rz){
-      panel(boot,cream,32,7,(u,v)=>{
-        const a=-tau*u,x=cx+rx*v*cos(a),z=cz+rz*v*sin(a);
-        const y=-.189*sqrt(max(.01,1-(x/.192)**2-(z/.246)**2));
-        return [x,y-.009+.006*v*v,z,x*2.9+z*.56,z*3.2-x*.46];
-      },true);
+    // Goggle nose bridge & head strap wrapping around Head (maxX=0.280, minZ=-0.217)
+    oval(visor,vinyl,0,0.140,0.252,0.036,0.015,0.014);
+    const strap=addMesh(visor,new T.TorusGeometry(0.286,0.015,8,48),vinyl,0,0.152,0.016);
+    strap.rotation.x=pi/2;
+    strap.scale.y=0.84;
+
+    // Twin scuba oxygen tanks on the back of Chest (PoloShirt minZ=-0.198, Chest head=(0,0.425,-0.006))
+    const chestFrame=makeBoneFrame('Chest');
+    kit=new T.Group();
+    chestFrame.add(kit);
+    for(const s of [-1,1]){
+      const tank=new T.Group();
+      tank.position.set(s*0.060,-0.042,-0.234);
+      oval(tank,vinyl,0,0,0,0.056,0.156,0.058);
+      addMesh(tank,new T.CylinderGeometry(0.057,0.057,0.145,14),trim);
+      addMesh(tank,new T.CylinderGeometry(0.060,0.060,0.028,14),rubber);
+      addMesh(tank,new T.CylinderGeometry(0.022,0.022,0.042,10),rubber,0,0.158,0);
+      kit.add(tank);
     }
-    pad(0,-.035,.081,.056);
-    for(let j=-1;j<=1;j++)pad(.078*j,.082-.033*abs(j),.026,.029);
+    // Harness bar connecting tanks to back
+    oval(kit,rubber,0,-0.042,-0.198,0.115,0.036,0.028);
+
+    // Diving flippers on Foot_R (index 0) and Foot_L (index 1)
+    // Foot bone head=(±0.100, 0.106, -0.006), sole y=0.000 -> dy=-0.106, toe maxZ=+0.146 -> dz=+0.152
+    flippers=[];
+    for(const bName of ['Foot_R','Foot_L']){
+      const fFrame=makeBoneFrame(bName);
+      const shoe=new T.Group();
+      shoe.position.set(0,-0.062,0.038);
+      // Boot pocket
+      oval(shoe,rubber,0,-0.004,0.005,0.095,0.064,0.112);
+      // Wide cyan fin blade extending forward from toe
+      const blade=new T.Group();
+      blade.position.set(0,-0.028,0.148);
+      blade.rotation.x=0.14;
+      oval(blade,vinyl,0,0,0.042,0.088,0.018,0.145);
+      oval(blade,trim,0,0,0.172,0.074,0.016,0.028);
+      for(const k of [-1,1])oval(blade,trim,k*0.056,0.006,0.064,0.009,0.011,0.102);
+      shoe.add(blade);
+      fFrame.add(shoe);
+      flippers.push(shoe);
+    }
+
+    kit.visible=visor.visible=false;
+    for(const fin of flippers)fin.visible=false;
   }
-  // Diving equipment lives on the skeleton and follows the same ankle and head joints.
-  const kit=group(anim),visor=group(head),flippers=[];
-  const rubber=new T.MeshPhongMaterial({color:0x053745,shininess:24});
-  const trim=new T.MeshPhongMaterial({color:0xffb625,shininess:36});
-  const vinyl=new T.MeshPhongMaterial({color:0x099cb8,shininess:52});
-  const lens=new T.MeshPhongMaterial({color:0x89ebff,transparent:true,opacity:.19,depthWrite:false,shininess:82});
-  for(let i=0;i<2;i++){
-    const side=i*2-1,shoe=group(boots[i],0,-.074,.046);flippers.push(shoe);
-    oval(shoe,rubber,0,-.012,0,.205,.143,.237,16);
-    oval(shoe,vinyl,0,-.243,.109,.179,.315,.071,18);
-    oval(shoe,trim,0,-.47,.118,.142,.058,.06,18);
-    for(const k of [-1,1])oval(shoe,trim,.112*k,-.29,.142,.014,.218,.019,10);
-    const glass=group(visor,side*.242,-.017,front(.242,-.017)+.071);
-    glass.rotation.y=side*.245;
-    mesh(glass,new T.TorusGeometry(.185,.029,7,32),trim).scale.x=1.15;
-    oval(glass,lens,0,0,.008,.209,.178,.043,20);
-    oval(visor,vinyl,side*.667,.006,.056,.075,.048,.29,14);
-    const tank=group(kit,side*.13,.795,-.45);
-    oval(tank,vinyl,0,0,0,.126,.373,.135,20);
-    mesh(tank,new T.CylinderGeometry(.128,.128,.35,14),trim);
-    mesh(tank,new T.CylinderGeometry(.134,.134,.065,14),rubber);
-    mesh(tank,new T.CylinderGeometry(.049,.049,.086,10),rubber,0,.371,0);
+
+  function onModelLoaded(gltf){
+    glbRoot=gltf.scene;
+    glbRoot.scale.setScalar(MODEL_SCALE);
+    anim.add(glbRoot);
+
+    const studioEnv=makeStudioEnv(T);
+    const eyeEnv=makeEyeEnv(T);
+
+    // Traverse meshes & materials: disable frustum culling on skinned meshes,
+    // calibrate studio envMap & texture filtering for crisp eye catchlights and plush look.
+    let skeletonRootBone=null;
+    glbRoot.traverse(o=>{
+      if(o.isBone&&!o.parent.isBone){
+        skeletonRootBone=o;
+      }
+      if(o.isMesh){
+        o.frustumCulled=false;
+        const mats=Array.isArray(o.material)?o.material:[o.material];
+        for(const mat of mats){
+          if(!mat)continue;
+          const n=mat.name||'';
+          for(const k of ['map','normalMap','roughnessMap','sheenColorMap']){
+            if(mat[k])mat[k].anisotropy=4;
+          }
+          if(mat.isMeshStandardMaterial||mat.isMeshPhysicalMaterial){
+            mat.envMap=n==='Mat_EyeBlack'?eyeEnv:studioEnv;
+            if(n==='Mat_EyeBlack'){
+              mat.color.setRGB(0.004,0.004,0.005);
+              mat.envMapIntensity=1.45;
+              mat.roughness=0.04;
+              if('clearcoat' in mat){mat.clearcoat=1.0;mat.clearcoatRoughness=0.02}
+            }else if(n==='Mat_EyeRim'||n==='Mat_ButtonWhite'){
+              mat.envMapIntensity=0.85;
+            }else if(n==='Mat_ChestBadge'){
+              mat.envMapIntensity=0.30;
+              mat.roughness=0.82;
+            }else if(n==='Mat_BlueCollar'){
+              // Keep the deep ocean-teal collar rich and vivid under port sunset/night lighting
+              mat.envMapIntensity=0.28;
+              if('sheen' in mat)mat.sheen=0.35;
+            }else if(n==='Mat_YellowPolo'){
+              mat.envMapIntensity=0.30;
+              if('sheen' in mat)mat.sheen=0.32;
+            }else if(n==='Mat_BlackFur'||n==='Mat_NoseMouth'){
+              mat.envMapIntensity=0.32;
+              if('sheen' in mat)mat.sheen=0.45;
+            }else{
+              // Mat_WhiteFur, Mat_HeadFur, Mat_PawPad
+              mat.envMapIntensity=0.26;
+              if('sheen' in mat)mat.sheen=0.48;
+            }
+            mat.needsUpdate=true;
+          }
+        }
+      }
+    });
+
+    glbRoot.updateMatrixWorld(true);
+    if(skeletonRootBone){
+      // Compute rest quaternions relative to glbRoot
+      const rootParentQuat=new T.Quaternion();
+      if(skeletonRootBone.parent&&skeletonRootBone.parent!==glbRoot){
+        // Accumulate non-bone ancestor rotations up to glbRoot
+        const chain=[];
+        let cur=skeletonRootBone.parent;
+        while(cur&&cur!==glbRoot){chain.push(cur);cur=cur.parent}
+        for(let i=chain.length-1;i>=0;i--)rootParentQuat.multiply(chain[i].quaternion);
+      }
+      cacheBoneRest(skeletonRootBone,rootParentQuat);
+    }
+
+    // Exact paw tip markers on Hand_R and Hand_L (bone local +Y runs head -> tail, length ~0.116)
+    if(bones.Hand_R){
+      pawTipR=new T.Object3D();
+      pawTipR.position.set(0,0.112,0);
+      bones.Hand_R.add(pawTipR);
+    }
+    if(bones.Hand_L){
+      pawTipL=new T.Object3D();
+      pawTipL.position.set(0,0.112,0);
+      bones.Hand_L.add(pawTipL);
+    }
+
+    buildAccessories();
+    ready=true;
+
+    // Immediately re-apply last pose and mark frame dirty so paused/home views update at once
+    if(lastPoseArgs)applyPose(...lastPoseArgs);
+    const appEl=document.getElementById('app');
+    if(appEl)appEl.dataset.dirty='1';
   }
-  oval(visor,vinyl,0,-.036,front(0,-.036)+.089,.087,.036,.032);
-  const goggles=new T.TorusGeometry(.712,.035,8,54);
-  const strap=mesh(visor,goggles,vinyl,0,.003,-.037);strap.rotation.x=pi/2;strap.scale.y=.728;
+
+  // Kick off offline GLB parse immediately from window.OM_PANDA_GLB (or fallback HTTP load)
+  if(T.GLTFLoader){
+    const loader=new T.GLTFLoader();
+    if(root.OM_PANDA_GLB){
+      try{
+        const buf=decodeBase64ToArrayBuffer(root.OM_PANDA_GLB);
+        loader.parse(buf,'',onModelLoaded,err=>console.error('Panda GLB parse error:',err));
+      }catch(err){
+        console.error('Panda GLB decode error:',err);
+      }
+    }else{
+      loader.load('assets/panda-lite.glb',onModelLoaded,undefined,err=>console.error('Panda GLB load error:',err));
+    }
+  }else{
+    console.error('THREE.GLTFLoader is not loaded.');
+  }
+
+  // Rest-pose arm abduction offset in our GLB: UpperArm_L/R rest at ~43 deg (~0.745 rad) from vertical
+  const ARM_REST_ABDUCT=0.745;
+
   let phase=0,turn=0,landing=0,speed=0,delight=0,wait=0,welcome=0;
-  return {body,arms,land(){landing=1},cheer(){delight=1},reset(){
-    landing=delight=wait=welcome=speed=phase=0;
-  },pose(p,t,dt,display,seat='',close=true,atStart=false,observer=null){
+
+  function applyPose(p,t,dt,display,seat='',close=true,atStart=false,observer=null){
     const ride=!!seat,v=ride?0:Math.hypot(p.vx,p.vz),air=p.ground<0&&!ride&&!display;
     phase+=dt*v*2.14;
     speed+=(min(1,v/6)-speed)*(1-exp(-dt*20));
@@ -442,83 +388,212 @@ root.makePanda=function(T,brand){
     wait=atStart?wait+dt:0;
     const hello=smooth((wait-3)*1.75)*smooth((5.8-wait)*1.75);
     welcome+=((atStart?hello:0)-welcome)*(1-exp(-dt*24));
-    const target=display?.036+(p.previewYaw||0):p.facing-welcome*2.68;
-    turn+=Math.atan2(sin(target-turn),cos(target-turn))*(dt>.18||ride?1:1-exp(-dt*24));
+    const target=display?0.036+(p.previewYaw||0):p.facing-welcome*2.68;
+    turn+=Math.atan2(sin(target-turn),cos(target-turn))*(dt>0.18||ride?1:1-exp(-dt*24));
     body.rotation.y=turn;
+
     const wave=sin(phase),crunch=sin(landing*pi),stride=display||ride?0:speed,idle=sin(t*2.63);
     const jump=air?max(-1,min(1,p.vy/9)):0,happy=sin(delight*pi);
     const lift=air?0:stride*wave*wave;
-    // Preview balances on the planted foot, with a small breathing cycle.
-    // A separate ankle pivot turns the raised sole towards the viewer.
-    const roll=display?-.103+.011*idle:.052*stride*wave+.028*welcome;
-    anim.position.set(display?1.08*sin(roll):0,display?.027:.005*idle+.058*lift-.018*crunch,0);
-    anim.scale.set(1+.047*crunch,1+.005*idle-.087*crunch+.018*happy,1+.04*crunch);
-    anim.rotation.x=air?(p.swing?-.19:.08-.08*jump):.115*stride+.048*crunch;
+    const swimming=seat==='swim';
+
+    // Root body lean, hop, squash-and-stretch
+    const roll=swimming?0.083*sin(t*4.65):display?-0.103+0.011*idle:0.052*stride*wave+0.028*welcome;
+    const seatDrop=seat==='fork'?-0.22:seat==='boat'?-0.10:0;
+    const seatZ=seat==='fork'?0.08:0;
+    const seatScale=seat==='fork'?0.94:1;
+    anim.position.set(
+      display?0.52*sin(roll):0,
+      display?0.022:seatDrop+0.005*idle+0.058*lift-0.018*crunch,
+      seatZ
+    );
+    anim.scale.set(
+      seatScale*(1+0.047*crunch),
+      seatScale*(1+0.005*idle-0.087*crunch+0.018*happy),
+      seatScale*(1+0.040*crunch)
+    );
+    anim.rotation.x=swimming?0:air?(p.swing?-0.19:0.08-0.08*jump):0.115*stride+0.048*crunch;
     anim.rotation.z=roll;
-    head.position.z=display?.054:.022;
-    head.position.x=display?-.044:0;
-    head.position.y=display?1.573:1.59;
-    head.rotation.x=display?.008*idle:-.05*stride-.02*idle+.078*crunch-.065*happy-.076*jump-.255*welcome;
-    head.rotation.y=display?.041+.024*cos(t*1.2):.054*wave*stride+.049*cos(t*1.6)-.425*welcome;
+
+    if(!ready)return;
+
+    // Spine & chest subtle breathing and counter-twist
+    const hipsY=display?0.004*idle:0.006*idle+0.014*lift-0.010*crunch;
+    poseBone('Hips',
+      display?0.04:0.03*stride+0.04*crunch,
+      display?-0.05:0.10*stride*wave,
+      display?0.03:0.04*stride*wave,
+      'XYZ',0,hipsY,0
+    );
+    poseBone('Spine',
+      display?0.03+0.015*idle:0.04*stride+0.03*crunch-0.04*happy,
+      display?0.04:-0.08*stride*wave,
+      display?0.02:0
+    );
+    poseBone('Chest',
+      display?0.02:0.02*stride-0.03*jump,
+      display?0.03:-0.10*stride*wave,
+      0
+    );
+
+    // Head tracking, expressions & swimming look-ahead
+    let headRx=display?0.010*idle:-0.05*stride-0.02*idle+0.078*crunch-0.065*happy-0.076*jump-0.255*welcome;
+    let headRy=display?0.045+0.028*cos(t*1.2):0.054*wave*stride+0.049*cos(t*1.6)-0.425*welcome;
+    let headRz=display?0.058+0.012*idle:0.031*wave*stride-0.076*welcome+0.049*happy;
     if(observer&&!ride&&!air){
       const offset=observer.turn-turn;
-      const attention=(1-speed)*smooth(.55+.62*cos(offset));
-      head.rotation.y+=.43*sin(offset)*attention;
-      head.rotation.x-=(observer.zoom<.8?.07:.23)*cos(offset)*attention;
+      const attention=(1-speed)*smooth(0.55+0.62*cos(offset));
+      headRy+=0.43*sin(offset)*attention;
+      headRx-=(observer.zoom<0.8?0.07:0.23)*cos(offset)*attention;
     }
-    head.rotation.z=display?.053+.009*idle:.031*wave*stride-.076*welcome+.049*happy;
-    tail.position.x=.045*stride*sin(phase-.61);
-    tail.position.y=.432+.012*idle-.022*crunch+.026*lift;
-    const blink=smooth((abs((t+.76)%5.4-2.7)-.009)/.083);
-    for(let i=0;i<2;i++){
-      const s=i*2-1,step=s*wave*stride,lag=s*sin(phase-.64)*stride;
-      const twitch=sin(2*pi*delight)*happy*(i?.8:1);
-      eyes[i].rotation.y=s*.31+.022*sin(t*1.5);
-      eyes[i].rotation.x=-.017*idle;
-      eyes[i].scale.y=(.065+.935*blink)*(1-.12*happy);
-      ears[i].rotation.z=s*(.12+.05*idle-.17*crunch+.125*twitch);
-      ears[i].position.y=.338+(display?s*.012:0)+.018*lag+.005*idle-.043*crunch+.038*twitch;
-      ears[i].position.x=s*(.508+.021*crunch+.008*lag);
-      ears[i].rotation.x=.068*lag-.17*jump;
-      legs[i].rotation.x=display?(i?.09:-.855+.031*idle):ride?-.94:air?(p.swing?.62+s*.35:s*(.86+.12*jump)-.1):step*1.05;
-      legs[i].rotation.z=s*(display?.096:.037+.071*crunch);
-      legs[i].position.y=display&&!i?.428:.502;
-      legs[i].position.z=display&&!i?.267:.007;
-      boots[i].rotation.x=display?(i?-.1:-.58):ride?-.18:air?-.23:-.31*max(0,-step);
-      arms[i].rotation.order='ZXY';
-      arms[i].rotation.z=s*(ride?.14:air?(p.swing?.15:1.36-.24*jump):.58+.061*idle+.14*crunch+.09*happy);
-      arms[i].rotation.x=ride?-1.17:air?(p.swing?-2.62+p.swing.a:s*.34):(-step*1.04-.14);
-      if(display){
-        arms[i].rotation.z=s*(1.426+.039*sin(2.5*t+s));
-        arms[i].rotation.x=-.116+.055*s;
-      }else if(i===1&&welcome>0&&!air&&!ride){
-        arms[i].rotation.z+=(1.99+.205*cos(6.2*t)-arms[i].rotation.z)*welcome;
-        arms[i].rotation.x+=(-.58-arms[i].rotation.x)*welcome;
-      }
-    }
-    const swimming=seat==='swim';
-    kit.visible=visor.visible=swimming;
-    for(const fin of flippers)fin.visible=swimming;
     if(swimming){
-      const intensity=min(1,Math.hypot(p.vx,p.vy,p.vz)/6),stroke=t*4.65;
-      head.rotation.x=-.77+.08*sin(stroke);head.position.z=.134;
-      anim.rotation.z=.083*sin(stroke);
-      for(let i=0;i<2;i++){
-        const s=i*2-1,beat=stroke+i*pi,reach=.41+.54*intensity;
-        arms[i].rotation.z=s*(1.39+reach*.77*cos(beat));
-        arms[i].rotation.x=-.49+.87*reach*sin(beat);
-        legs[i].rotation.x=.13+sin(beat*1.5+i*pi*.5)*(.19+intensity*.43);
-        boots[i].rotation.x=.19+.27*cos(beat*1.5+i*pi*.5);
+      const stroke=t*4.65;
+      headRx=-0.68+0.08*sin(stroke);
+      headRy=0.05*cos(stroke*0.5);
+      headRz=0.04*sin(stroke);
+    }
+    poseBone('Neck',headRx*0.28,headRy*0.28,headRz*0.25);
+    poseBone('Head',headRx*0.72,headRy*0.72,headRz*0.75);
+
+    // Tail bounce & wag
+    poseBone('Tail',
+      -0.14*lift+0.08*idle-0.10*crunch,
+      0.26*stride*sin(phase-0.61)+0.16*sin(t*3.1),
+      0
+    );
+
+    // Natural 5.4s blink cycle via dark charcoal upper eyelids
+    const blink=smooth((abs((t+0.76)%5.4-2.7)-0.009)/0.083);
+    const closed=1-blink;
+    for(let i=0;i<eyelids.length;i++){
+      const lid=eyelids[i];
+      lid.visible=closed>0.03;
+      if(lid.visible){
+        // Rotate lid forward-down from tucked above eye (-1.35) to covering eye (+0.75)
+        lid.rotation.x=-1.35+2.10*closed;
       }
     }
-    // The strands are randomly distributed. Drawing a prefix preserves
-    // coverage while reducing the triangle count at gameplay distances.
-    const density=display?1:observer?4:8;
-    for(const strand of pile){
-      strand.visible=close;
-      const g=strand.geometry;
-      g.setDrawRange(0,6*Math.floor(g.index.count/(6*density)));
+
+    // Limbs: i=0 -> Right (s=-1, -X), i=1 -> Left (s=+1, +X)
+    const stroke=t*4.65;
+    const swimIntensity=swimming?min(1,Math.hypot(p.vx,p.vy,p.vz)/6):0;
+
+    for(let i=0;i<2;i++){
+      const s=i*2-1;
+      const side=i===0?'R':'L';
+      const step=s*wave*stride;
+      const lag=s*sin(phase-0.64)*stride;
+      const twitch=sin(2*pi*delight)*happy*(i?0.8:1);
+
+      // Ears wiggle dynamically on running, jumping, landing, and cheering
+      poseBone('Ear_'+side,
+        0.07*lag-0.16*jump,
+        0,
+        s*(0.06+0.05*idle-0.16*crunch+0.14*twitch)
+      );
+
+      // Legs & feet (anatomic plush bounds: Thigh_R/L, Foot_R/L)
+      let legRx,legRz,footRx;
+      if(swimming){
+        const beat=stroke+i*pi;
+        legRx=0.18+sin(beat*1.5+i*pi*0.5)*(0.22+swimIntensity*0.44);
+        legRz=s*0.06;
+        footRx=0.28+0.28*cos(beat*1.5+i*pi*0.5);
+      }else if(display){
+        // Iconic cover pose: Right leg (i=0) lifted forward flashing light-gray paw pads!
+        legRx=i?0.09:-0.82+0.032*idle;
+        legRz=s*0.09;
+        footRx=i?-0.08:-0.48;
+      }else if(ride){
+        // Seated in forklift cabin or boat cockpit
+        legRx=-1.05;
+        legRz=s*0.14;
+        footRx=-0.16;
+      }else if(air){
+        legRx=p.swing?(0.56+s*0.32):(s*(0.76+0.12*jump)-0.08);
+        legRz=s*0.06;
+        footRx=-0.20;
+      }else{
+        legRx=step*0.92;
+        legRz=s*(0.03+0.06*crunch);
+        footRx=-0.30*max(0,-step)+0.22*max(0,step);
+      }
+      poseBone('Thigh_'+side,legRx,0,legRz);
+      poseBone('Foot_'+side,footRx,0,0);
+
+      // Arms & hands (adjusting by ARM_REST_ABDUCT since our GLB arms rest at ~43 deg outward)
+      let armAbsZ,armRx,handZ=0,handX=0;
+      if(swimming){
+        const beat=stroke+i*pi,reach=0.41+0.54*swimIntensity;
+        armAbsZ=1.39+reach*0.72*cos(beat);
+        armRx=-0.52+0.84*reach*sin(beat);
+        handX=-0.18+0.20*sin(beat);
+      }else if(display){
+        armAbsZ=1.34+0.042*sin(2.5*t+s);
+        armRx=-0.12+0.055*s;
+        handZ=s*0.10;
+      }else if(ride){
+        armAbsZ=0.22;
+        armRx=-1.12;
+        handX=-0.12;
+      }else if(air){
+        if(p.swing){
+          armAbsZ=0.18;
+          armRx=-2.58+p.swing.a;
+          handX=-0.15;
+        }else{
+          armAbsZ=1.32-0.22*jump;
+          armRx=s*0.32;
+        }
+      }else{
+        armAbsZ=0.62+0.055*idle+0.13*crunch+0.14*happy;
+        armRx=-step*0.96-0.12;
+        handX=-step*0.20;
+        if(i===1&&welcome>0){
+          armAbsZ+=(1.92+0.24*cos(6.4*t)-armAbsZ)*welcome;
+          armRx+=(-0.54-armRx)*welcome;
+          handZ+=s*(0.16+0.22*sin(6.4*t))*welcome;
+        }
+      }
+      const armRz=s*(armAbsZ-ARM_REST_ABDUCT);
+      poseBone('UpperArm_'+side,armRx,0,armRz,'ZXY');
+      poseBone('Hand_'+side,handX,0,handZ,'ZXY');
     }
-  }};
+
+    // Show/hide Pearl Reef diving accessories
+    if(kit&&visor){
+      kit.visible=visor.visible=swimming;
+      for(const fin of flippers)fin.visible=swimming;
+    }
+
+    // Keep model.arms[0] synced to the exact gripping paw tip of Hand_R so port.js's
+    // Sky Hook rope calculation `arms[0].localToWorld(new Vector3(0, -0.46, 0.02))`
+    // lands squarely inside the panda's paw regardless of bone roll or pose.
+    if(pawTipR){
+      body.updateMatrixWorld(true);
+      pawTipR.getWorldPosition(_vPaw);
+      anim.worldToLocal(_vPaw);
+      armAnchorR.position.set(_vPaw.x,_vPaw.y+0.46,_vPaw.z-0.02);
+    }
+    if(pawTipL){
+      pawTipL.getWorldPosition(_vPaw);
+      anim.worldToLocal(_vPaw);
+      armAnchorL.position.set(_vPaw.x,_vPaw.y+0.46,_vPaw.z-0.02);
+    }
+  }
+
+  return {
+    body,
+    arms,
+    land(){landing=1},
+    cheer(){delight=1},
+    reset(){
+      landing=delight=wait=welcome=speed=phase=0;
+    },
+    pose(p,t,dt,display,seat='',close=true,atStart=false,observer=null){
+      lastPoseArgs=[p,t,dt,display,seat,close,atStart,observer];
+      applyPose(p,t,dt,display,seat,close,atStart,observer);
+    }
+  };
 };
 })(window);

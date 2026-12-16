@@ -83,6 +83,8 @@ root.Harbor=function(canvas){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.075,310);
   const skyMap=new T.TextureLoader().load(root.SHANGHAI,()=>{canvas.parentElement.dataset.dirty='1'});
   skyMap.minFilter=T.LinearFilter;skyMap.generateMipmaps=false;
+  const showcaseBgMap=root.OM_SHOWCASE_BG?new T.TextureLoader().load(root.OM_SHOWCASE_BG,()=>{canvas.parentElement.dataset.dirty='1'}):skyMap;
+  showcaseBgMap.minFilter=T.LinearFilter;showcaseBgMap.generateMipmaps=false;
   // Two seamless, independent noise channels for the cloud banks and wavelets.
   const ripples=texture(256,256,(ctx,w,h)=>{
     const image=ctx.createImageData(w,h),data=image.data,rng=random(7459);
@@ -106,15 +108,23 @@ root.Harbor=function(canvas){
   ripples.colorSpace=T.NoColorSpace;ripples.wrapS=ripples.wrapT=T.RepeatWrapping;
   const sky=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     depthTest:false,depthWrite:false,
-    uniforms:{img:{value:skyMap},noiseTex:{value:ripples},horizon:{value:new T.Vector4()},phase:{value:0},ratio:{value:1},aspect:{value:1},shore:{value:.4},mode:{value:0},pan:{value:0}},
+    uniforms:{img:{value:skyMap},showcaseBg:{value:showcaseBgMap},noiseTex:{value:ripples},horizon:{value:new T.Vector4()},phase:{value:0},ratio:{value:1},aspect:{value:1},shore:{value:.4},mode:{value:0},pan:{value:0}},
     vertexShader:'varying vec2 tc; void main(){tc=uv; gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader:[
-      'varying vec2 tc; uniform sampler2D img,noiseTex; uniform vec4 horizon; uniform float phase,aspect,shore,mode,pan;',
+      'varying vec2 tc; uniform sampler2D img,showcaseBg,noiseTex; uniform vec4 horizon; uniform float phase,aspect,shore,mode,pan;',
       'void main(){',
+      'if(mode<0.){',
+      '  vec2 p=tc-0.5;',
+      '  vec2 suv=aspect>1.0?vec2(p.x,p.y/aspect):vec2(p.x*aspect,p.y);',
+      '  suv=suv*0.94+vec2(0.5+pan,0.49);',
+      '  vec3 c=texture2D(showcaseBg,clamp(suv,vec2(0.001),vec2(0.999))).rgb;',
+      '  c=mix(c,vec3(0.024,0.106,0.141),0.44*smoothstep(0.77,1.0,tc.y));',
+      '  c=mix(c,vec3(0.020,0.078,0.110),0.24*smoothstep(0.17,0.0,tc.y));',
+      '  gl_FragColor=vec4(c,1.0);return;',
+      '}',
       'float y=1.-tc.y;float x=tc.x-.5;float top=(shore-y);',
       'float u=.48+pan+x*clamp(aspect*.50,.54,.98);',
       'float v=.433+top*min(.558/shore,1.28);',
-      'if(mode<0.){u=.212+(x+.387)*clamp(aspect*.47,.275,.81);v=.433+top*.92;}',
       'if(mode==2.){u=.35+pan+x*clamp(aspect*.40,.32,.75);}',
       'float w=max(0.,-top);',
       'if(w>0.){',
@@ -122,14 +132,6 @@ root.Harbor=function(canvas){
       'v=.432-w*.84+waves*.002;u+=waves*(.0005+w*.009);',
       '}',
       'vec3 c=texture2D(img,vec2(clamp(u,.001,.999),max(.01,abs(v)))).rgb;',
-      'if(mode<0.){',
-      '  vec2 uv=clamp(vec2(u,v),vec2(.001),vec2(.999));',
-      '  vec2 dx=vec2(.00195,.0025);vec2 dy=vec2(.001,-.0049);',
-      '  c=(c+texture2D(img,uv+dx).rgb+texture2D(img,uv-dx).rgb+texture2D(img,uv+dy).rgb+texture2D(img,uv-dy).rgb)*.2;',
-      '  float haze=exp(-38.*(top-.135)*(top-.135));',
-      '  c=mix(c*vec3(.96,.81,.72),vec3(.19,.31,.40),.28);',
-      '  c+=vec3(.235,.108,.031)*haze;',
-      '}',
       'c=mix(c*vec3(.90,.94,.99),vec3(.04,.15,.23),.72*smoothstep(.0,.61,w));',
       'if(mode==1.) c=mix(c*vec3(1.25,1.09,.91),vec3(1.,.69,.48),.24*(1.-w));',
       'if(mode==2.) c=c*vec3(.73,.63,.81)+vec3(.055,.0,.09);',
@@ -483,9 +485,6 @@ root.Harbor=function(canvas){
         }
       }
       flush(deck);showcase.add(deck);
-      gantry(21.3,-14,1.02,1);gantry(-25,-19,.96,-1);
-      ship(-8,-43,.90);
-      flush(showcase);
       env=old;
     }
     if(!docks)docks=root.buildQuay(T,g.dock,{scene,box,beam,pack,flush,steel,flat,plane,cyl,drawCrate,gantry,lamp,dec,texture,ripples,cube,badge:stencil});
@@ -615,7 +614,7 @@ root.Harbor=function(canvas){
       uniforms.shore.value=.34;
     }
     camera.updateProjectionMatrix();
-    uniforms.pan.value=exploring?Math.sin(dock.turn)*.125+.001*lookX:clamp(.00048*lookX+.00012*lookZ,-.017,.017);
+    uniforms.pan.value=display?clamp(Math.sin(p.previewYaw||0)*.024+breathe*.004,-.028,.028):exploring?Math.sin(dock.turn)*.125+.001*lookX:clamp(.00048*lookX+.00012*lookZ,-.017,.017);
     uniforms.phase.value=elapsed;
     model.body.position.set(p.x,p.y,p.z);
     const seat=exploring&&dock.mode!=='walk'?dock.mode:'';
