@@ -1,10 +1,10 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),app=$('app'),msg={
- en:['Start shift','Choose a game','Personal best','Move','Jump','Hold','Hook','Release','Follow the arrows. Jump just before the edge.','Collect gold nuts. Look for the moving platforms.','Hold E near the edge to swing. Release in the blue zone.','Hold the hook button near the edge. Release in the blue zone.','Checkpoint','Fall  +2 s','Perfect swing','Shift paused','Continue','How to play','Retry','Main menu','Stage clear','Shift complete','New record','Falls','Time','Next','Back','Get to the finish gate as fast as possible. Each fall adds two seconds. Collect all the nuts for a clean sweep.','Move with WASD or arrows. Press Space to jump. R returns you to the checkpoint. P or Esc pauses.','Use the left stick to move and the yellow button to jump.','Run','No falls','Sound','Pause','Full screen','Best run','Use the hook','Release now!','Shift','Play again','Resume from checkpoint','Move right • jump the short gaps'],
- ru:['Начать смену','Выбери режим','Личный рекорд','Движение','Прыжок','Зажать','Крюк','Отпустить','Беги по стрелкам и прыгай с края крыши.','Собирай гайки и прыгай на движущиеся платформы.','Зажми E у края. Отпусти в голубой зоне шкалы.','Зажми «Крюк» у края. Отпусти в голубой зоне шкалы.','Контрольная точка','Падение  +2 с','Точный прыжок','Пауза','Продолжить','Как играть','Заново','В меню','Этап пройден','Смена завершена','Новый рекорд','Падения','Время','Далее','Назад','Доберись до финишной арки как можно быстрее. За каждое падение добавляются две секунды. Попробуй собрать все золотые гайки.','Движение — WASD или стрелки. Прыжок — пробел. R вернёт к контрольной точке. P или Esc — пауза.','Двигайся левым джойстиком. Для прыжка нажми жёлтую кнопку.','Беги','Без падений','Звук','Пауза','На весь экран','Лучшая смена','Зажми крюк','Отпусти!','Смена','Сыграть ещё','Вернуться к контрольной точке','Вправо • короткий разрыв — прыжок'],
- zh:['开始夜班','选择玩法','个人最佳','移动','跳跃','按住','抓钩','松开','沿箭头奔跑，在边缘起跳。','收集金色螺母，跳上移动平台。','在边缘按住 E，在蓝色区域松开。','在边缘按住抓钩，在蓝色区域松开。','检查点','坠落  +2 秒','完美摆荡','已暂停','继续','玩法说明','重新开始','主菜单','关卡完成','夜班完成','新纪录','坠落','时间','下一关','返回','尽快到达终点。每次坠落加时两秒。试着收集所有金色螺母。','用 WASD 或方向键移动，空格跳跃，R 返回检查点，P 或 Esc 暂停。','用左摇杆移动，点击黄色按钮跳跃。','奔跑','零坠落','声音','暂停','全屏','最短用时','按住抓钩','松开！','夜班','再玩一次','返回检查点','向右移动，跳过小间隙'],
- ar:['ابدأ الوردية','اختر اللعبة','أفضل وقت','تحرك','اقفز','اضغط مطولاً','الخطاف','اترك','اتبع الأسهم واقفز من الحافة.','اجمع الصواميل الذهبية واقفز على المنصات المتحركة.','اضغط مطولاً على E عند الحافة واتركه في المنطقة الزرقاء.','اضغط مطولاً على الخطاف عند الحافة واتركه في المنطقة الزرقاء.','نقطة حفظ','سقوط  +٢ ث','قفزة مثالية','إيقاف مؤقت','متابعة','طريقة اللعب','إعادة المحاولة','القائمة','اكتملت المرحلة','اكتملت الوردية','رقم قياسي','السقوط','الوقت','التالي','رجوع','اعبر بوابة النهاية بأسرع وقت. كل سقوط يضيف ثانيتين. حاول جمع كل الصواميل الذهبية.','تحرك بالأسهم أو WASD واقفز بالمسافة. اضغط R للعودة إلى نقطة الحفظ وP أو Esc للتوقف.','استخدم عصا التحكم اليسرى للتحرك والزر الأصفر للقفز.','اركض','بلا سقوط','الصوت','توقف','ملء الشاشة','أفضل وردية','استخدم الخطاف','اترك الآن!','الوردية','العب مجدداً','العودة إلى نقطة الحفظ','تحرك يميناً واقفز فوق الفجوات الصغيرة']
+ en:['Start shift','Choose a game','Personal best','Move','Jump','Hold','Hook','Release','Follow the arrows. Jump just before the edge.','Collect gold nuts. Look for the moving platforms.','Hold E near the edge to swing. Release in the blue zone.','Hold the hook button near the edge. Release in the blue zone.','Checkpoint','Fall  +2 s','Perfect swing','Shift paused','Continue','How to play','Retry','Main menu','Stage clear','Shift complete','New record','Falls','Time','Next','Back','Get to the finish gate as fast as possible. Each fall adds two seconds. Collect all the nuts for a clean sweep.','Move with WASD or arrows. Press Space to jump. R returns to the main menu. P or Esc pauses.','Use the left stick to move and the yellow button to jump.','Run','No falls','Sound','Pause','Full screen','Best run','Use the hook','Release now!','Shift','Play again','Resume from checkpoint','Move right • jump the short gaps'],
+ ru:['Начать смену','Выбери режим','Личный рекорд','Движение','Прыжок','Зажать','Крюк','Отпустить','Беги по стрелкам и прыгай с края крыши.','Собирай гайки и прыгай на движущиеся платформы.','Зажми E у края. Отпусти в голубой зоне шкалы.','Зажми «Крюк» у края. Отпусти в голубой зоне шкалы.','Контрольная точка','Падение  +2 с','Точный прыжок','Пауза','Продолжить','Как играть','Заново','В меню','Этап пройден','Смена завершена','Новый рекорд','Падения','Время','Далее','Назад','Доберись до финишной арки как можно быстрее. За каждое падение добавляются две секунды. Попробуй собрать все золотые гайки.','Движение — WASD или стрелки. Прыжок — пробел. R возвращает в главное меню. P или Esc — пауза.','Двигайся левым джойстиком. Для прыжка нажми жёлтую кнопку.','Беги','Без падений','Звук','Пауза','На весь экран','Лучшая смена','Зажми крюк','Отпусти!','Смена','Сыграть ещё','Вернуться к контрольной точке','Вправо • короткий разрыв — прыжок'],
+ zh:['开始夜班','选择玩法','个人最佳','移动','跳跃','按住','抓钩','松开','沿箭头奔跑，在边缘起跳。','收集金色螺母，跳上移动平台。','在边缘按住 E，在蓝色区域松开。','在边缘按住抓钩，在蓝色区域松开。','检查点','坠落  +2 秒','完美摆荡','已暂停','继续','玩法说明','重新开始','主菜单','关卡完成','夜班完成','新纪录','坠落','时间','下一关','返回','尽快到达终点。每次坠落加时两秒。试着收集所有金色螺母。','用 WASD 或方向键移动，空格跳跃，R 返回主菜单，P 或 Esc 暂停。','用左摇杆移动，点击黄色按钮跳跃。','奔跑','零坠落','声音','暂停','全屏','最短用时','按住抓钩','松开！','夜班','再玩一次','返回检查点','向右移动，跳过小间隙'],
+ ar:['ابدأ الوردية','اختر اللعبة','أفضل وقت','تحرك','اقفز','اضغط مطولاً','الخطاف','اترك','اتبع الأسهم واقفز من الحافة.','اجمع الصواميل الذهبية واقفز على المنصات المتحركة.','اضغط مطولاً على E عند الحافة واتركه في المنطقة الزرقاء.','اضغط مطولاً على الخطاف عند الحافة واتركه في المنطقة الزرقاء.','نقطة حفظ','سقوط  +٢ ث','قفزة مثالية','إيقاف مؤقت','متابعة','طريقة اللعب','إعادة المحاولة','القائمة','اكتملت المرحلة','اكتملت الوردية','رقم قياسي','السقوط','الوقت','التالي','رجوع','اعبر بوابة النهاية بأسرع وقت. كل سقوط يضيف ثانيتين. حاول جمع كل الصواميل الذهبية.','تحرك بالأسهم أو WASD واقفز بالمسافة. اضغط R للعودة إلى القائمة وP أو Esc للتوقف.','استخدم عصا التحكم اليسرى للتحرك والزر الأصفر للقفز.','اركض','بلا سقوط','الصوت','توقف','ملء الشاشة','أفضل وردية','استخدم الخطاف','اترك الآن!','الوردية','العب مجدداً','العودة إلى نقطة الحفظ','تحرك يميناً واقفز فوق الفجوات الصغيرة']
 };
 const copy={
  mode0:["Container Run","Бег по крышам","集装箱跑酷","سباق الحاويات"],
@@ -614,6 +614,7 @@ function hud(){
     dockHud();return
   }
   if($('keys').dataset.dock)raceKeys(sim.stage);
+  text('backUp',(isTouch?'':'R  ·  ')+t(19));
   text('clock',fmt(total+sim.time));
   text('nuts',sim.collected+' / '+sim.goal);
   let j=0;for(const m of $('progress').children)m.classList.toggle('done',j++<=sim.progress);
@@ -671,7 +672,7 @@ $('lang').onchange=()=>{lang=$('lang').value;save('lang',lang);language();$('lan
 on('help',how);on('menu',home);on('pause',pause);on('proceed',()=>action());on('restart',()=>begin(practice,portEntry));
 on('start',()=>begin());on('explore',()=>begin(-2));
 on('retrySea',()=>{if(mode==='play'&&sim.dock.sea.active)newHeat=true});
-on('backUp',returnToCourse);on('use',interactNow);on('lens',lens);
+on('backUp',()=>{if(mode!=='play')return;if(sim.port)returnToCourse();else home()});on('use',interactNow);on('lens',lens);
 on('toggle',()=>nav($('mobile').hidden));
 on('showModel',()=>{
   live=!live;sim.p.previewYaw=0;app.dataset.live=String(live);$('showModel').setAttribute('aria-pressed',String(live));
@@ -720,8 +721,7 @@ window.addEventListener('keydown',e=>{
     if(!e.repeat&&k==='KeyC'&&sim.port)lens();
     if(!e.repeat&&k==='KeyR'){
       if(sim.port)returnToCourse();
-      else if(sim.respawn&&sim.pending)sim.resume();
-      else if(sim.started)sim.drop(false)
+      else home();
     }
   }
 });

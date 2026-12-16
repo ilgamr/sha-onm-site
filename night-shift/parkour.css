@@ -111,7 +111,7 @@ html[lang=ar] .courses strong{letter-spacing:0}
   #explore:hover{color:var(--gold)}
   .courses button:hover{color:#965e1e}
   .courses button:hover svg{color:#0b3844;transform:translateY(-2px)}
-  .tools button:hover,.tools select:hover,#lens:hover,#showModel:hover{background:#163d47}
+  .tools button:hover,.tools select:hover,#lens:hover,#showModel:hover,#backUp:hover{background:#163d47}
   .secondary:hover{background:#1e4148}
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.courses svg{transition:transform .18s}}
@@ -186,7 +186,7 @@ kbd{font:600 12px Manrope,sans-serif;padding:4px 8px;border:1px solid #ffffffaa;
 #app:not([data-port=true]) #dockHud,#app[data-port=true] :is(#hook,#timebox,#score,#swing){display:none}
 #app[data-port=true] #view{cursor:grab}
 #app[data-port=true] #view:active{cursor:grabbing}
-#dockHud button{pointer-events:auto}
+#dockHud button,#backUp{pointer-events:auto}
 #mission,#mapBox,#backUp,#lens,#use{position:absolute}
 #mission{top:0;left:50%;height:var(--hud);display:flex;align-items:center;transform:translateX(-50%);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
 #mapBox{left:var(--left);top:calc(var(--hud) + 19px);background:#0b2027e8;width:clamp(154px,14vw,219px);border:1px solid #ffffff60}
@@ -284,6 +284,7 @@ html[lang=ar] #sheet,html[lang=ar] #headline,html[lang=zh] #headline{letter-spac
   .topLeft{max-width:28vw}.topLeft strong{display:none}.topLeft small{font-size:10px;line-height:1.24;max-width:18vw;margin:0}
   .topLeft img{width:24px;height:24px}
   #score{top:calc(var(--hud) + 9px);right:var(--right);color:white;height:33px;background:#0b2027cb;padding:0 9px}
+  #app:not([data-port=true]) #backUp{top:calc(var(--hud) + 48px)}
   #progress{width:28vw}#clock{font-size:18px}
   #mission{font-size:11px;white-space:normal;max-width:35vw;text-align:center}
 }

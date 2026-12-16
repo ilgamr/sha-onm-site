@@ -8,7 +8,7 @@
 <meta name="description" content="Race across container roofs or explore the docks with the Shanghai O&amp;M panda.">
 <title>Night Shift • Container Parkour | Shanghai O&amp;M</title>
 <link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="parkour.css?v=5">
+<link rel="stylesheet" href="parkour.css?v=6">
 <script defer src="assets/three.min.js"></script>
 <script defer src="assets/GLTFLoader.js"></script>
 <script defer src="assets/sky.js"></script>
@@ -20,7 +20,7 @@
 <script defer src="dock.js?v=3"></script>
 <script defer src="voyages.js?v=3"></script>
 <script defer src="port.js?v=4"></script>
-<script defer src="game.js?v=5"></script>
+<script defer src="game.js?v=7"></script>
 </head>
 <body>
 <main id="app" data-mode="home" data-stage="0">
@@ -111,10 +111,10 @@
     <div id="dockHud">
       <div id="mission"></div>
       <div id="mapBox"><canvas id="map" width="336" height="244"></canvas><div id="objective"></div></div>
-      <button id="backUp"></button>
       <button id="lens" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button id="use" hidden></button>
     </div>
+    <button id="backUp"></button>
     <div id="hint"></div>
     <div id="toast" role="status"></div>
     <div id="swing"><div></div><i></i></div>
