@@ -221,7 +221,7 @@ root.Harbor=function(canvas){
   const sparks=new T.InstancedMesh(popGeo,flat,88);sparks.frustumCulled=false;scene.add(sparks);
   const up=new T.Vector3(0,1,0),tmp=new T.Object3D(),vec=new T.Vector3(),cc=new T.Color();
   const showcase=new T.Group();scene.add(showcase);
-  let docks,env,game,elapsed=0,impact=0,smoothedY=0,lookX=0,lookZ=0,animTime=0;
+  let docks,voyages,env,game,elapsed=0,impact=0,smoothedY=0,lookX=0,lookZ=0,animTime=0;
   let pickups=[],anchors=[],moving=[],fx=[],boats=[],traffic=[],batch;
   // Small emissive turn indicators at takeoff. The centre stays clear for the player.
   const cue=new T.Group(),cueMat=new T.MeshBasicMaterial({color:cold});
@@ -500,6 +500,10 @@ root.Harbor=function(canvas){
   function event(type){
     if(['nut','perfect','delivery','buoy','finish','transfer','convoy'].includes(type))model.cheer();
     const p=game.p;
+    if(type==='overboard'){
+      const b=game.dock.sprayBox;burst(78,0xb3eeff,b.x,0,b.z,2.25)
+    }
+    if(type==='grab'||type==='place'||type==='stack')burst(10,0xffc832,p.x,p.y+.61,p.z,.81);
     if(type==='land'||type==='gate'){
       impact=.1;model.land();burst(8,0xf8d398,p.x,p.y+.04,p.z,.55);
     }
@@ -508,13 +512,20 @@ root.Harbor=function(canvas){
     if(type==='latch'||type==='perfect')burst(12,cold,p.x,p.y+1,p.z);
     if(['buoy','delivery','pickup','regatta','manifest','lightsOn'].includes(type))burst(type==='regatta'||type==='manifest'?78:24,warm,p.x,p.y+1,p.z,1.3);
     if(type==='transfer'||type==='convoy')burst(type==='convoy'?84:40,warm,p.x,p.y+1.6,p.z,2.3);
-    if(type==='spawn'||type==='ocean'||type==='dock'||type==='berth'||type==='moor'){lookX=p.x;lookZ=p.z;smoothedY=p.y;fx=[]}
+    if(type==='surface'||type==='spawn'||type==='ocean'||type==='dock'||type==='berth'||type==='moor'){lookX=p.x;lookZ=p.z;smoothedY=p.y;fx=[]}
   }
   function frame(dt,display,freeze=false){
     if(!game||!W)return;
     if(!freeze){elapsed+=dt;animTime+=dt}
     else dt=0;
     const {stage:s,p,pads,port,dock}=game,aspect=W/H,exploring=port&&!display;
+    if(exploring&&(dock.mode==='ship'||dock.mode==='swim')){
+      if(!voyages)voyages=root.buildVoyages(T,{pack,box,beam,flush,cube,cyl,plane,flat,steel,drawCrate,
+        texture,dec,ripples,badge:stencil,hull:docks.hull,blocks:dock.blocks});
+      const waterScene=voyages(dock,p,camera,model,dt,quality<.8,reducedMotion.matches);
+      renderer.render(waterScene,camera);return
+    }
+    if(model.body.parent!==scene)scene.add(model.body);
     docks.yard.visible=exploring;
     env.visible=!display&&!port;showcase.visible=display;
     const sea=exploring&&dock.mode==='boat'?ShiftSim.exposure(p.z):0;
@@ -579,7 +590,7 @@ root.Harbor=function(canvas){
       }else{
         const r=(portrait?8.2:6.8)*(ride?1.5:1)*dock.zoom;
         camera.fov=portrait?62:54;
-        const vertical=dock.zoom<.8?.21:ride?.498:.426;
+        const vertical=dock.zoom<.8?.21:ride?(dock.haul>=0?.81:.62):.426;
         cam.set(lookX+sn*r,yy+1.15+vertical*r,lookZ+cs*r);
         const lead=dock.zoom<.8?.1:ride?1.35:.93;
         camera.lookAt(lookX-sn*lead,yy+1.09,lookZ-cs*lead);

@@ -167,3 +167,153 @@ function oceanTrial(boost){
 const cruising=oceanTrial(false),boosted=oceanTrial(true);
 assert(boosted<cruising);
 console.log('OK: fairway, throttle, drift, breakwater, spray, jumps, convoy, restart and return.',cruising.toFixed(2),boosted.toFixed(2));
+
+// Port expansion. Only the starting positions are fixtures. All operations go
+// through the same fixed-step input handler used for keyboard and touch.
+function districtTrial(){
+  const events=[],game=ShiftSim.create(0,ev=>events.push(ev));
+  game.enterPort(true);
+  const step=(count,keys={})=>{for(let i=0;i<count;i++)game.update(keys)};
+  return {game,p:game.p,d:game.dock,events,step}
+}
+{
+  const {d,p,step,events}=districtTrial();
+  assert.equal(d.blocks.filter(b=>b.state==='yard').length,11);
+  Object.assign(p,d.places.fork);step(1,{use:true});assert.equal(d.mode,'fork');
+  const park=(x,z,angle)=>{Object.assign(p,{x,z,vx:0,vz:0});d.angle=angle;step(1)};
+  const act=action=>{assert.equal(ShiftSim.forkPlan(d)?.action,action);step(1,{jump:true});assert.equal(events.at(-1),action)};
+  park(-20.05,-9,-Math.PI/2);
+  assert.equal(ShiftSim.groundAt(d,-23.5,-9,0),5.6);
+  act('grab');const upper=d.haul;assert(d.blocks[upper].base===2.8);
+  assert.equal(ShiftSim.groundAt(d,-23.5,-9,0),2.8);step(69);
+  act('stack');assert.equal(ShiftSim.groundAt(d,-23.5,-9,0),5.6);step(65);
+  park(-4,-1.6,Math.PI);act('grab');assert.equal(d.haul,4);
+  assert.equal(ShiftSim.groundAt(d,-7,-5,0),0);
+  step(80);park(-4,2.7,0);
+  act('blocked');assert.equal(d.haul,4);
+  // The load stays on the mast when the driver gets out.
+  step(1,{use:true});assert.equal(d.mode,'walk');assert.equal(d.haul,4);
+  step(1,{use:true});assert.equal(d.mode,'fork');
+  park(-4,-1.6,Math.PI);
+  const plan=ShiftSim.forkPlan(d);act('place');step(60);
+  assert.equal(d.moves,2);assert.equal(ShiftSim.groundAt(d,plan.x,plan.z,0),2.8);
+  assert.equal(ShiftSim.groundAt(d,-7.7,-5,0),0);
+  act('grab');step(74);park(1.4,-15,Math.PI);act('tip');
+  assert.equal(d.haul,-1);assert.equal(d.blocks[4].state,'fall');
+  step(600);assert.equal(d.sunk,1);assert.equal(d.blocks[4].state,'sunk');
+  assert.equal(events.filter(e=>e==='overboard').length,1);
+  step(1,{use:true});step(100,{z:-1});assert.equal(d.mode,'swim');assert.equal(d.sunk,1);
+  step(1,{use:true});assert.equal(d.mode,'walk');assert.equal(d.sunk,1);
+  console.log('OK: lift, stack, invalid footprint, park with load, place, drop and dive after cargo.');
+}
+{
+  const {d,step}=districtTrial();
+  step(290,{z:1});assert.equal(d.mode,'swim','the centre lane from spawn must open directly onto the water');
+  const h=ShiftSim.create(2);h.checkpoint=2;h.drop();
+  for(let i=0;i<250;i++)h.update();
+  const paused=h.time;
+  for(let i=0;i<420;i++)h.update({z:1});
+  assert.equal(h.dock.mode,'swim');h.resume();
+  assert(!h.port);assert.equal(h.time,paused);assert.equal(h.falls,1);assert.equal(h.p.ground,2)
+}
+for(const [x,z,vx,vz] of [[25.94,-3,1,0],[-25.94,3,-1,0],[2.7,-16.94,0,-1],[-1.3,16.94,0,1]]){
+  const {d,p,step,events,game}=districtTrial();Object.assign(p,{x,z});
+  step(120,{x:vx,z:vz});assert.equal(d.mode,'swim');assert.equal(events.filter(e=>e==='dive').length,1);
+  step(5);const startY=p.y;step(60,{sink:true});assert(p.y<startY-1);
+  step(90,{boost:true});assert(p.vy>0);
+  const c=d.reef;
+  for(let i=0;i<7200&&c.next;i++){
+    const q=c.next,dx=q.x-p.x,dz=q.z-p.z,dy=q.y-p.y,cs=Math.cos(d.turn),sn=Math.sin(d.turn);
+    const m=Math.max(Math.hypot(dx,dz),2.3);
+    game.update({x:(dx*cs-dz*sn)/m,z:(dx*sn+dz*cs)/m,sink:dy<-.58,boost:dy>.58});
+  }
+  assert.equal(c.found,5);assert.equal(c.next,null);assert(c.result>0&&Number.isFinite(c.metAt));
+  assert.equal(events.filter(e=>e==='pearl').length,4);assert.equal(events.filter(e=>e==='manta').length,1);
+  step(200);assert.equal(c.time,c.result);step(1,{use:true});assert.equal(d.mode,'walk');
+  assert.equal(d.near,'berth');assert.equal(game.time,0);assert.equal(p.y,0)
+}
+console.log('OK: four open edges, 3D swimming, all five pearls with movement controls, manta and surface.');
+{
+  const {game,d,p,step,events}=districtTrial();
+  Object.assign(p,d.places.berth);step(1,{use:true});
+  for(let i=0;i<800&&!d.sea.active;i++)game.update({z:-1});
+  assert.equal(d.mode,'boat');assert(d.sea.active);
+  // Cover over three km in tight circles without actually leaving the harbour area.
+  Object.assign(p,{x:130,z:-550});d.sea.throttle=d.sea.speed=23;
+  step(17000,{x:1});assert.equal(d.mode,'boat');assert(ShiftSim.pierDistance(d,p)<640);
+  Object.assign(p,{x:8,z:-3015});d.angle=Math.PI;d.sea.throttle=d.sea.speed=0;
+  step(1);assert.equal(ShiftSim.pierDistance(d,p),3000);assert.equal(d.mode,'boat');
+  step(1,{z:-1});assert.equal(d.mode,'ship');assert.equal(d.sea.passed,0);
+  function watch(race){
+    const c=d.storm;
+    let maxPitch=0,maxRoll=0,wet=false;
+    for(let i=0;i<9600&&c.crests<8;i++){
+      const diff=d.angle-Math.PI-ShiftSim.stormBearing;
+      game.update(race?{boost:true,z:-1}:{x:Math.abs(diff)<.07?0:Math.sign(diff)});
+      assert(Number.isFinite(p.x+p.z+p.y+d.sea.roll+d.sea.pitch+d.sea.speed));
+      assert.equal(c.removed.size,24-c.remaining);assert(c.remaining>=0);
+      maxPitch=Math.max(maxPitch,Math.abs(d.sea.pitch));maxRoll=Math.max(maxRoll,Math.abs(d.sea.roll));
+      if(c.lost.some(b=>b.wet))wet=true
+    }
+    assert(maxPitch>.08&&maxRoll>.03);assert.equal(c.crests,8);assert.equal(c.rating,c.remaining);
+    assert.equal(game.time,0);assert.equal(d.mode,'ship');
+    if(race){assert(d.sea.speed>46);assert(wet);assert(events.includes('lost'))}
+    return c.rating
+  }
+  const careful=watch(false);assert.equal(careful,24);
+  step(1,{retry:true});assert.equal(d.storm.crests,0);
+  const reckless=watch(true);assert(reckless<careful);
+  step(2500,{boost:true});assert(d.storm.crests>8);assert.equal(d.storm.remaining,0);assert.equal(d.mode,'ship');
+  step(1,{retry:true});assert.equal(d.storm.remaining,24);assert.equal(d.storm.lost.length,0);
+  step(1,{use:true});assert.equal(d.mode,'walk');assert(!d.sea.active&&p.z===-14);
+  assert.equal(events.filter(e=>e==='watch').length,2);
+  console.log('OK: >3000 m from pier, safe vs full boost ('+careful+' vs '+reckless+' retained), cargo motion, free sail, new watch and return.');
+}
+{
+  const {game,d,p,step}=districtTrial();
+  Object.assign(p,d.places.berth);step(1,{use:true});
+  let i=0;
+  while(d.mode==='boat'&&i<120*110){game.update({z:-1,boost:true});i++}
+  assert.equal(d.mode,'ship');assert.equal(d.storm.remaining,24);
+  console.log('OK: continuous trip through the fairway to the storm in '+(i/120).toFixed(1)+'s.');
+}
+
+// One-click entries should be playable immediately, with no pre-earned progress.
+{
+  const modes={pallets:'fork',containers:'fork',buoys:'boat',reef:'swim',relay:'boat',storm:'ship'};
+  for(const [key,mode] of Object.entries(modes)){
+    const game=ShiftSim.create(0),d=game.dock;
+    game.enterPort(true,key);
+    assert(game.port&&game.free);
+    assert.equal(d.mode,mode,key);
+    assert.equal(d.sea.active,key==='relay'||key==='storm');
+    assert.equal(d.delivered+d.beacons+d.moves+d.sunk+d.sea.passed,0);
+    assert.equal(d.carried,null);assert.equal(d.haul,-1);
+    if(key==='pallets'){
+      assert(!ShiftSim.forkPlan(d),'No container should be selected at the pallet start');
+      for(let i=0;i<60;i++)game.update({z:-1});
+      assert.notEqual(d.carried,null);
+    }else if(key==='containers'){
+      assert.equal(ShiftSim.forkPlan(d)?.action,'grab');
+      game.update({jump:true});assert(d.haul>=0);
+    }else if(key==='buoys'){
+      const z=game.p.z;
+      for(let i=0;i<60;i++)game.update({z:-1});
+      assert(game.p.z<z&&!d.sea.active);
+    }else if(key==='reef'){
+      const y=game.p.y;
+      assert.equal(d.reef.found,0);
+      for(let i=0;i<60;i++)game.update({sink:true});
+      assert(game.p.y<y&&y<0);
+    }else if(key==='relay'){
+      assert.equal(d.sea.ships.length,3);
+      assert(d.sea.speed>0&&game.p.z<ShiftSim.channel.outer);
+    }else{
+      assert.equal(d.storm.remaining,24);assert.equal(d.storm.crests,0);
+    }
+    game.update();assert.equal(d.mode,mode);assert.equal(game.time,0);
+    game.update({use:true});assert.equal(d.mode,'walk',key);
+    assert(!d.sea.active&&game.free&&game.port);
+  }
+  console.log('OK: all six direct port entries, fresh objectives, first inputs and disembarking.');
+}

@@ -1,13 +1,34 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),app=$('app'),msg={
- en:['Start shift','Practice a stage','Personal best','Move','Jump','Hold','Hook','Release','Follow the arrows. Jump just before the edge.','Collect gold nuts. Look for the moving platforms.','Hold E near the edge to swing. Release in the blue zone.','Hold the hook button near the edge. Release in the blue zone.','Checkpoint','Fall  +2 s','Perfect swing','Shift paused','Continue','How to play','Retry','Main menu','Stage clear','Shift complete','New record','Falls','Time','Next','Back','Get to the finish gate as fast as possible. Each fall adds two seconds. Collect all the nuts for a clean sweep.','Move with WASD or arrows. Press Space to jump. R returns you to the checkpoint. P or Esc pauses.','Use the left stick to move and the yellow button to jump.','Run','No falls','Sound','Pause','Full screen','Best run','Use the hook','Release now!','Shift','Play again','Resume from checkpoint','Move right • jump the short gaps'],
- ru:['Начать смену','Тренировка на этапе','Личный рекорд','Движение','Прыжок','Зажать','Крюк','Отпустить','Беги по стрелкам и прыгай с края крыши.','Собирай гайки и прыгай на движущиеся платформы.','Зажми E у края. Отпусти в голубой зоне шкалы.','Зажми «Крюк» у края. Отпусти в голубой зоне шкалы.','Контрольная точка','Падение  +2 с','Точный прыжок','Пауза','Продолжить','Как играть','Заново','В меню','Этап пройден','Смена завершена','Новый рекорд','Падения','Время','Далее','Назад','Доберись до финишной арки как можно быстрее. За каждое падение добавляются две секунды. Попробуй собрать все золотые гайки.','Движение — WASD или стрелки. Прыжок — пробел. R вернёт к контрольной точке. P или Esc — пауза.','Двигайся левым джойстиком. Для прыжка нажми жёлтую кнопку.','Беги','Без падений','Звук','Пауза','На весь экран','Лучшая смена','Зажми крюк','Отпусти!','Смена','Сыграть ещё','Вернуться к контрольной точке','Вправо • короткий разрыв — прыжок'],
- zh:['开始夜班','单关练习','个人最佳','移动','跳跃','按住','抓钩','松开','沿箭头奔跑，在边缘起跳。','收集金色螺母，跳上移动平台。','在边缘按住 E，在蓝色区域松开。','在边缘按住抓钩，在蓝色区域松开。','检查点','坠落  +2 秒','完美摆荡','已暂停','继续','玩法说明','重新开始','主菜单','关卡完成','夜班完成','新纪录','坠落','时间','下一关','返回','尽快到达终点。每次坠落加时两秒。试着收集所有金色螺母。','用 WASD 或方向键移动，空格跳跃，R 返回检查点，P 或 Esc 暂停。','用左摇杆移动，点击黄色按钮跳跃。','奔跑','零坠落','声音','暂停','全屏','最短用时','按住抓钩','松开！','夜班','再玩一次','返回检查点','向右移动，跳过小间隙'],
- ar:['ابدأ الوردية','تدرّب على مرحلة','أفضل وقت','تحرك','اقفز','اضغط مطولاً','الخطاف','اترك','اتبع الأسهم واقفز من الحافة.','اجمع الصواميل الذهبية واقفز على المنصات المتحركة.','اضغط مطولاً على E عند الحافة واتركه في المنطقة الزرقاء.','اضغط مطولاً على الخطاف عند الحافة واتركه في المنطقة الزرقاء.','نقطة حفظ','سقوط  +٢ ث','قفزة مثالية','إيقاف مؤقت','متابعة','طريقة اللعب','إعادة المحاولة','القائمة','اكتملت المرحلة','اكتملت الوردية','رقم قياسي','السقوط','الوقت','التالي','رجوع','اعبر بوابة النهاية بأسرع وقت. كل سقوط يضيف ثانيتين. حاول جمع كل الصواميل الذهبية.','تحرك بالأسهم أو WASD واقفز بالمسافة. اضغط R للعودة إلى نقطة الحفظ وP أو Esc للتوقف.','استخدم عصا التحكم اليسرى للتحرك والزر الأصفر للقفز.','اركض','بلا سقوط','الصوت','توقف','ملء الشاشة','أفضل وردية','استخدم الخطاف','اترك الآن!','الوردية','العب مجدداً','العودة إلى نقطة الحفظ','تحرك يميناً واقفز فوق الفجوات الصغيرة']
+ en:['Start shift','Choose a game','Personal best','Move','Jump','Hold','Hook','Release','Follow the arrows. Jump just before the edge.','Collect gold nuts. Look for the moving platforms.','Hold E near the edge to swing. Release in the blue zone.','Hold the hook button near the edge. Release in the blue zone.','Checkpoint','Fall  +2 s','Perfect swing','Shift paused','Continue','How to play','Retry','Main menu','Stage clear','Shift complete','New record','Falls','Time','Next','Back','Get to the finish gate as fast as possible. Each fall adds two seconds. Collect all the nuts for a clean sweep.','Move with WASD or arrows. Press Space to jump. R returns you to the checkpoint. P or Esc pauses.','Use the left stick to move and the yellow button to jump.','Run','No falls','Sound','Pause','Full screen','Best run','Use the hook','Release now!','Shift','Play again','Resume from checkpoint','Move right • jump the short gaps'],
+ ru:['Начать смену','Выбери режим','Личный рекорд','Движение','Прыжок','Зажать','Крюк','Отпустить','Беги по стрелкам и прыгай с края крыши.','Собирай гайки и прыгай на движущиеся платформы.','Зажми E у края. Отпусти в голубой зоне шкалы.','Зажми «Крюк» у края. Отпусти в голубой зоне шкалы.','Контрольная точка','Падение  +2 с','Точный прыжок','Пауза','Продолжить','Как играть','Заново','В меню','Этап пройден','Смена завершена','Новый рекорд','Падения','Время','Далее','Назад','Доберись до финишной арки как можно быстрее. За каждое падение добавляются две секунды. Попробуй собрать все золотые гайки.','Движение — WASD или стрелки. Прыжок — пробел. R вернёт к контрольной точке. P или Esc — пауза.','Двигайся левым джойстиком. Для прыжка нажми жёлтую кнопку.','Беги','Без падений','Звук','Пауза','На весь экран','Лучшая смена','Зажми крюк','Отпусти!','Смена','Сыграть ещё','Вернуться к контрольной точке','Вправо • короткий разрыв — прыжок'],
+ zh:['开始夜班','选择玩法','个人最佳','移动','跳跃','按住','抓钩','松开','沿箭头奔跑，在边缘起跳。','收集金色螺母，跳上移动平台。','在边缘按住 E，在蓝色区域松开。','在边缘按住抓钩，在蓝色区域松开。','检查点','坠落  +2 秒','完美摆荡','已暂停','继续','玩法说明','重新开始','主菜单','关卡完成','夜班完成','新纪录','坠落','时间','下一关','返回','尽快到达终点。每次坠落加时两秒。试着收集所有金色螺母。','用 WASD 或方向键移动，空格跳跃，R 返回检查点，P 或 Esc 暂停。','用左摇杆移动，点击黄色按钮跳跃。','奔跑','零坠落','声音','暂停','全屏','最短用时','按住抓钩','松开！','夜班','再玩一次','返回检查点','向右移动，跳过小间隙'],
+ ar:['ابدأ الوردية','اختر اللعبة','أفضل وقت','تحرك','اقفز','اضغط مطولاً','الخطاف','اترك','اتبع الأسهم واقفز من الحافة.','اجمع الصواميل الذهبية واقفز على المنصات المتحركة.','اضغط مطولاً على E عند الحافة واتركه في المنطقة الزرقاء.','اضغط مطولاً على الخطاف عند الحافة واتركه في المنطقة الزرقاء.','نقطة حفظ','سقوط  +٢ ث','قفزة مثالية','إيقاف مؤقت','متابعة','طريقة اللعب','إعادة المحاولة','القائمة','اكتملت المرحلة','اكتملت الوردية','رقم قياسي','السقوط','الوقت','التالي','رجوع','اعبر بوابة النهاية بأسرع وقت. كل سقوط يضيف ثانيتين. حاول جمع كل الصواميل الذهبية.','تحرك بالأسهم أو WASD واقفز بالمسافة. اضغط R للعودة إلى نقطة الحفظ وP أو Esc للتوقف.','استخدم عصا التحكم اليسرى للتحرك والزر الأصفر للقفز.','اركض','بلا سقوط','الصوت','توقف','ملء الشاشة','أفضل وردية','استخدم الخطاف','اترك الآن!','الوردية','العب مجدداً','العودة إلى نقطة الحفظ','تحرك يميناً واقفز فوق الفجوات الصغيرة']
 };
 const copy={
- intro:['Race across Shanghai’s container roofs, swing from cranes or chase cargo ships on the open ocean.','Беги по крышам контейнеров, качайся на тросах кранов или догони контейнеровозы в открытом океане.','飞跃上海港的集装箱，抓住吊钩荡过码头，或驾快艇出海追赶货轮。','اركض فوق حاويات شنغهاي وتأرجح بالحبال أو انطلق بالقارب لملاحقة سفن الحاويات.'],
+ mode0:["Container Run","Бег по крышам","集装箱跑酷","سباق الحاويات"],
+ goal0:["Collect 7 nuts","Собери 7 гаек","收集 7 个螺母","اجمع ٧ صواميل"],
+ mode1:["Dock Maze","Лабиринт","码头迷宫","متاهة الميناء"],
+ goal1:["Find the shortcut","Найди короткий путь","寻找捷径","ابحث عن طريق مختصر"],
+ mode2:["Sky Hook","На крюке","高空吊钩","خطاف الرافعة"],
+ goal2:["Swing across 5 gaps","Преодолей 5 пролётов","荡过 5 道间隙","اعبر ٥ فجوات"],
+ modepallets:["Forklift","Погрузчик","叉车装运","الرافعة الشوكية"],
+ goalpallets:["Deliver 3 pallets","Доставь 3 палеты","运送 3 个货盘","سلّم ٣ منصات"],
+ modecontainers:["Container Yard","Контейнеры","集装箱堆场","ساحة الحاويات"],
+ goalcontainers:["Stack or drop cargo","Ставь или сбрасывай","堆放或抛入海中","كدّسها أو أسقطها"],
+ modeclassic:["Port Crane","Портовый кран","港口起重机","رافعة الميناء"],
+ goalclassic:["Classic · 90 seconds","Классика · 90 секунд","经典模式 · 90 秒","الكلاسيكية · ٩٠ ث"],
+ modebuoys:["Buoy Hunt","Катер в порту","快艇寻标","سباق العوّامات"],
+ goalbuoys:["Reach 5 buoys","Собери 5 буёв","通过 5 个浮标","اجتز ٥ عوّامات"],
+ modereef:["Pearl Reef","Жемчужный риф","珍珠礁","شعاب اللؤلؤ"],
+ goalreef:["Dive for 5 pearls","Найди 5 жемчужин","寻找 5 颗珍珠","اجمع ٥ لآلئ"],
+ moderelay:["Ocean Chase","Погоня в океане","远洋追逐","مطاردة في البحر"],
+ goalrelay:["Catch 3 ships","Догони 3 судна","追上 3 艘货船","الحق بثلاث سفن"],
+ modestorm:["Storm Watch","Шторм","风暴航行","الإبحار في العاصفة"],
+ goalstorm:["Pilot a cargo ship","Веди контейнеровоз","驾驶集装箱船","قُد سفينة حاويات"],
+ palletTip:['Drive up to a gold pallet and take it to LOAD.','Подъедь к золотой палете и отвези её в зону LOAD.','靠近金色货盘，将它送到装货区。','اقترب من منصة ذهبية وانقلها إلى منطقة التحميل.'],
+ intro:['Race across Shanghai’s container roofs, dive for pearls or steer a container ship through a storm.','Беги по крышам контейнеров в Шанхае, ныряй за жемчугом или веди контейнеровоз сквозь шторм.','飞跃上海港的集装箱，潜海寻珠，或驾船穿越风暴。','اركض فوق حاويات شنغهاي، أو غص بحثًا عن اللؤلؤ، أو قُد سفينة حاويات وسط العاصفة.'],
  explore:['Explore the port','В порт','探索港口','استكشف الميناء'],
  port:['Port 07','Причал 07','07 号码头','رصيف 07'],
  fork:['Drive the forklift','Сесть в погрузчик','驾驶叉车','قد الرافعة'],
@@ -27,8 +48,9 @@ const copy={
  delivery:['Shipment loaded','Груз отправлен','装船成功','شُحنت البضاعة'],
  manifest:['All three pallets loaded!','Все три палеты погружены!','三批货全部装船！','اكتمل شحن المنصات الثلاث!'],
  regatta:['All buoys reached!','Все буи найдены!','已通过全部浮标！','وصلت إلى كل العوامات!'],
- taskWalk:['Find the forklift or boat. Drag to look around.','Найди погрузчик или катер. Веди по экрану, чтобы осмотреться.','寻找叉车或快艇，拖动屏幕环顾四周。','ابحث عن الرافعة أو القارب. اسحب للنظر حولك.'],
- taskFork:['Drive up to a gold pallet.','Подъедь к золотой отметке у палеты.','驶向金色货盘。','اقترب من منصة ذهبية.'],
+ taskWalk:['Find the forklift or boat, or step off the pier to dive.','Найди погрузчик или катер. Для погружения шагни с причала в воду.','找叉车或快艇，或从岸边跳水探索海底。','ابحث عن الرافعة أو القارب أو اقفز من الرصيف للغوص.'],
+ boxTip:['Lift a marked container. Move it to a clear spot or stack it.','Подними выделенный контейнер. Перенеси его или поставь на другой.','吊起高亮的集装箱，将它移到空位或叠放。','ارفع الحاوية المحددة وانقلها إلى مكان فارغ أو ضعها فوق أخرى.'],
+ taskFork:['Lift a container or drive up to a golden pallet.','Подними контейнер или подъедь к золотой отметке у палеты.','起吊集装箱，或驶向金色货盘。','ارفع حاوية أو اقترب من المنصة الذهبية.'],
  taskCrane:['Drive into the loading zone under the crane.','Вези груз в зону LOAD под краном.','驶入吊车下的装货区。','اتجه إلى منطقة التحميل تحت الرافعة.'],
  taskBoat:['Collect five buoys or head out between the lighthouses.','Собери пять буёв или выйди в океан между маяками.','收集五个浮标，或从灯塔之间出海。','اجمع العوامات الخمس أو اخرج بين المنارتين.'],
  boatDone:['All buoys reached. Explore the water.','Маршрут пройден. Можно покататься по гавани.','航线已完成，自由航行。','اكتملت الجولة. استكشف المياه.'],
@@ -45,6 +67,7 @@ const copy={
  steer:['Steer','Руль','转向','التوجيه'],
  boost:['Boost','Форсаж','加速','تسارع'],
  pier:['Pier','Причал','码头','الرصيف'],
+ retryStorm:['New watch','Заново','重新开始','مناوبة جديدة'],
  retrySea:['Retry','Ещё заезд','重赛','إعادة'],
  convoy:['All 3 ships reached!','Все три судна пройдены!','三艘船接力完成！','لحقت بالسفن الثلاث!'],
  transfer:['Gate','Ворота','拱门','البوابة'],
@@ -58,11 +81,47 @@ const copy={
  oceanDone:['Free cruise · Best','Свободный ход · Рекорд','自由航行 · 最佳成绩','إبحار حر · أفضل وقت'],
  unit:['km/h','км/ч','公里/时','كم/س'],
  metres:['m','м','米','م'],
+ grab:['Lift','Поднять','吊起','ارفع'],
+ place:['Set down','Опустить','放下','أنزل'],
+ stack:['Stack','Наверх','堆叠','كدّس'],
+ tip:['Drop','В воду','抛入海','أسقط'],
+ blocked:['No room','Занято','无空位','لا مكان'],
+ moved:['Moved','Перенесено','已移','نُقلت'],
+ overboard:['Overboard','За бортом','落水','سقطت في البحر'],
+ haul:['Set it down on green or drive to the edge to drop it.','Зелёный контур — можно ставить. У края можно сбросить в море.','绿色可放置，驶向岸边可抛入海中。','ضعها داخل الإطار الأخضر أو أسقطها عند الحافة.'],
+ forkTip:['Drive up to a container. Use Space to lift or place it. Line up with a matching box to stack it. Face the water to toss it in.','Подъедь к контейнеру. Пробел поднимает и опускает груз. Совмести контур с таким же контейнером для штабеля или поверни к воде для сброса.','靠近集装箱，按空格起吊或放置。对准同尺寸的箱子可堆叠，朝海边可抛入水中。','اقترب من الحاوية واضغط على مفتاح المسافة لرفعها أو وضعها. طابقها مع حاوية مماثلة لتكديسها أو اتجه إلى الماء لإسقاطها.'],
+ forkTouch:['Tap Lift near a container. Match its outline to stack it or face the edge to drop it.','У контейнера нажми «Поднять». Совмести контуры для штабеля или подъедь к краю для сброса.','靠近集装箱点击吊起，对准另一货箱可堆叠，驶到边缘可抛入海中。','اضغط على ارفع قرب حاوية. حاذِ الإطار لتكديسها أو اتجه نحو الحافة لإسقاطها.'],
+ reef:['Pearl reef','Жемчужный риф','珍珠礁','شعاب اللؤلؤ'],
+ dive:['Find five pearls to meet the manta','Собери пять жемчужин, чтобы встретить манту','寻找五颗珍珠，邂逅蝠鲼','اجمع خمس لآلئ لتلتقي بشفنين البحر'],
+ pearls:['Pearls','Жемчуг','珍珠','لآلئ'],
+ manta:['Manta unlocked','Манта рядом','蝠鲼出现了','وصل الشفنين'],
+ surface:['Surface','Всплыть','上岸','اصعد'],
+ rise:['Up','Вверх','上浮','أعلى'],
+ sink:['Down','Вниз','下潜','أسفل'],
+ depth:['Depth','Глубина','深度','العمق'],
+ swimTip:['Walk off the pier to dive. Swim with WASD, hold Space to rise or Shift to descend. Follow the gold line and match the pearl’s depth. E returns to the pier.','Шагни с причала в воду. Плыви на WASD, зажми пробел для подъёма или Shift для погружения. Золотая линия ведёт к жемчужине, стрелка подскажет глубину. E вернёт на причал.','走下码头入海。WASD 游泳，空格上浮，Shift 下潜。沿金线游向珍珠，按箭头调整深度。按 E 上岸。','انزل من الرصيف واسبح بمفاتيح WASD. اصعد بمفتاح المسافة واغص بمفتاح Shift. اتبع الخط الذهبي وغيّر عمقك. اضغط E للعودة.'],
+ swimTouch:['Walk off the pier. Follow the gold line, hold Up or Down to reach the pearl. Tap Surface to return.','Шагни в воду. Плыви по золотой линии, удерживай «Вверх» или «Вниз», чтобы добраться до жемчужины. «Всплыть» вернёт на причал.','从码头入水。沿金线游动，按住上浮或下潜收集珍珠，点上岸返回。','انزل في الماء واتبع الخط الذهبي. استمر بالضغط على أعلى أو أسفل للوصول إلى اللؤلؤة ثم عد إلى السطح.'],
+ ship:['Storm watch','Шторм','风暴航程','العاصفة'],
+ sailOut:['Sail 3 km from the pier to take the helm of a container ship.','Отойди на 3 км от причала, чтобы принять командование контейнеровозом.','驶离码头 3 公里，接管集装箱船。','ابتعد ٣ كم عن الرصيف لتقود سفينة حاويات.'],
+ helm:['Hold on to your cargo for eight waves','Удержи груз на восьми волнах','迎战八道巨浪，保住货物','احمِ حمولتك خلال ثماني موجات'],
+ deck:['Top tier','Верхний ряд','顶层','الصف العلوي'],
+ roll:['Roll','Крен','横倾','الميل'],
+ stability:['Stability','Устойчивость','平稳度','الثبات'],
+ lost:['Cargo lost','Смыло за борт','货箱落海','خسرت من الحمولة'],
+ watch:['Watch complete','Вахта пройдена','航程完成','اكتملت المناوبة'],
+ headOn:['Point into the swell. Keep the gauge blue.','Держи нос по стрелке. Следи за запасом устойчивости.','船头对准箭头，保持蓝色稳定条。','اتبع السهم لمواجهة الموج وحافظ على اللون الأزرق.'],
+ trim:['Steer towards the arrow. Hold 30–50 km/h.','Доверни по стрелке. Держи 30–50 км/ч.','沿箭头调整航向，保持每小时 30–50 公里。','اتبع السهم وحافظ على سرعة ٣٠–٥٠ كم/س.'],
+ bridge:['Bridge view','Вид с мостика','驾驶台视角','من الجسر'],
+ brake:['Slow down or risk losing cargo!','Сбавь ход, иначе потеряешь груз!','减速！货物有落海风险','خفف السرعة كي لا تفقد الحمولة!'],
+ freeSail:['Free sailing · Boost into the waves','Свободный ход · Разгоняйся навстречу волнам','自由航行 · 加速冲浪','إبحار حر · تسارع نحو الأمواج'],
+ shipTip:['Steer into the waves with A / D. Adjust speed with W / S. Hold Space to smash through the surf. Red means cargo may break loose at the next crest. N restarts, E returns.','Рули на A и D, регулируй скорость на W и S. Держи нос по стрелке или зажми пробел, чтобы врезаться в гребень. На красном следующая волна может смыть груз. N — новая вахта, E — на причал.','A / D 转向，W / S 调速。对准箭头迎浪或按住空格冲浪。红色表示下一波可能卷走货物。N 重试，E 返航。','وجّه السفينة مع السهم بمفتاحي A وD واضبط السرعة بمفتاحي W وS. اضغط مطولًا على المسافة لاختراق الموج. اللون الأحمر يعني احتمال فقدان الحمولة. N للإعادة وE للعودة.'],
+ shipTouch:['Steer into the waves. Pull back to slow down or hold Boost to break through. Red means cargo may fall overboard.','Рули по стрелке. Потяни джойстик назад, чтобы замедлиться, или зажми «Форсаж» и врежься в волну. На красном рискуешь потерять груз.','按箭头迎浪，向后拉摇杆减速或长按加速冲浪。红色表示货物可能落海。','اتبع السهم واسحب العصا للخلف لتبطئ أو اضغط تسارع لاختراق الموج. اللون الأحمر يعني خطر خسارة الحمولة.'],
+ km:['km','км','公里','كم'],
  art:['Cover','Обложка','封面','الغلاف']
 };
 const label=k=>copy[k][['en','ru','zh','ar'].indexOf(lang)];
 let district,interact=false,hoverMap=0,live=false,drag=null;
-const names=['Container Run','Dock Maze','Sky Hook'];
+const stageName=i=>label('mode'+i);
 const read=k=>{try{return localStorage.getItem('onm.run.'+k)}catch{return null}};
 function save(k,v){try{localStorage.setItem('onm.run.'+k,v)}catch{}}
 const fmt=t=>{
@@ -89,8 +148,13 @@ function language(){
   }
   const best=Number(read('best-all'));
   text('best',best?t(35)+'  ·  '+fmt(best):'');
+  document.querySelector('.courses').setAttribute('aria-label',t(1));
   for(const b of document.querySelectorAll('[data-go]')){
-    const rec=Number(read('best-'+b.dataset.go));b.title=rec?t(2)+' '+fmt(rec):names[b.dataset.go];
+    const key=b.dataset.go,name=label('mode'+key),goal=label('goal'+key);
+    b.querySelector('strong').textContent=name;
+    b.querySelector('small').textContent=goal;
+    const rec=Number(read(key==='storm'?'storm':'best-'+key));
+    b.title=rec?t(2)+'  ·  '+(key==='storm'?rec+'/24':fmt(rec)):goal;
   }
 }
 function audioOn(){
@@ -106,7 +170,7 @@ function play(hz,hz2,len,level=.05,offset=0,type='sine'){
 }
 let motor;
 function soundOfWater(){
-  const sailing=enabled&&mode==='play'&&sim?.port&&sim.dock.mode==='boat';
+  const sailing=enabled&&mode==='play'&&sim?.port&&['boat','ship'].includes(sim.dock.mode);
   if(!audio||(!motor&&!sailing))return;
   if(!motor){
     const buzz=audio.createOscillator(),engine=audio.createGain(),foam=audio.createGain();
@@ -119,16 +183,54 @@ function soundOfWater(){
     stream.start();buzz.start();motor={buzz,engine,foam,level:-1};
   }
   const rate=sailing?Math.round(sim.dock.sea.speed*2)/92:-1;
-  if(rate===motor.level)return;
+  const big=sim?.dock.mode==='ship';if(rate===motor.level&&motor.big===big)return;motor.big=big;
   motor.level=rate;
   const t=audio.currentTime;
-  motor.buzz.frequency.setTargetAtTime(58+Math.max(0,rate)*98,t,.097);
+  motor.buzz.frequency.setTargetAtTime(big?36+Math.max(0,rate)*37:58+Math.max(0,rate)*98,t,.097);
   motor.engine.gain.setTargetAtTime(sailing?.009+.023*rate:0,t,.073);
-  motor.foam.gain.setTargetAtTime(sailing?.155*rate:0,t,.098);
+  motor.foam.gain.setTargetAtTime(sailing?(big?.11:0)+.155*rate:0,t,.098);
 }
 function toast(v){toastTime=1.05;text('toast',v)}
 function onEvent(type){
   world.event(type);
+  if(['grab','place','stack','blocked','tip','overboard'].includes(type)){
+    if(type==='blocked'||type==='overboard')toast(label(type));
+    if(type==='grab'){text('toast','');toastTime=0}
+    if(type==='overboard'){play(167,34,.68,.11,0,'triangle');play(390,73,.4,.045,.13)}
+    else play(type==='blocked'?161:306,type==='grab'?615:85,.29,.057,0,'triangle');
+  }
+  if(type==='fork'&&sim.dock.carried===null){
+    const pallets=portEntry==='pallets'&&sim.dock.delivered<3;
+    toast(label(pallets?'goalpallets':portEntry==='containers'?'goalcontainers':isTouch?'forkTouch':'forkTip'));
+    toastTime=portEntry==='walk'?4.8:2.25;
+  }
+  if(type==='dive'||type==='ship'||type==='surface'||type==='moor'){
+    hoverMap=0;drag=null;
+    const entering=type==='dive'||type==='ship';
+    toast(label(type==='ship'?'helm':type==='dive'?'dive':'inbound'));toastTime=entering?3.55:1.4;
+    if(type==='ship'){play(103,93,1.4,.097,0,'triangle');play(154,141,1.35,.068,.08)}
+    else play(entering?530:95,entering?71:625,.6,.063);
+  }
+  if(type==='pearl'||type==='manta'){
+    const c=sim.dock.reef;
+    if(c.result){
+      const best=record('reef',c.result);
+      toast(label('manta')+'  ·  '+(best?t(22)+'  ':'')+fmt(c.result));toastTime=3.8;
+    }else toast(label('pearls')+'  '+c.found+' / 5');
+    const hz=440*Math.pow(2,c.found/6);
+    play(hz,hz*1.04,.37);play(hz*1.5,hz*1.54,.56,.05,.115);
+  }
+  if(type==='lost'||type==='crest'||type==='watch'){
+    const c=sim.dock.storm;
+    if(type==='watch'){
+      save('storm',Math.max(c.rating,Number(read('storm'))||0));
+      toast(label('watch')+'  ·  '+c.rating+' / 24');toastTime=3.25;
+      [392,523,659,784].forEach((h,i)=>play(h,h,.44,.048,i*.126));
+    }else{
+      play(110,26,.68,.094,0,'triangle');
+      if(type==='lost'){toast(label('lost')+'  −'+c.lastLoss);play(298,61,.3,.078,.14,'triangle')}
+    }
+  }
   if(type==='ocean'||type==='inbound'){
     hoverMap=0;drag=null;toast(label(type==='ocean'?'oceanStart':'inbound'));toastTime=1.94;
     play(315,698,.31,.05,0,'triangle');play(474,948,.23,.026,.18);
@@ -178,7 +280,7 @@ function resetKeys(){
 }
 function setMode(m){
   mode=m;app.dataset.mode=m;nav(false);app.dataset.dirty='1';resetKeys();acc=0;
-  $('veil').hidden=m==='home'||m==='play';
+  $('veil').hidden=m==='home'||m==='play'||m==='classic';
   document.querySelector('.tools').inert=!$('veil').hidden;
   $('home').inert=m!=='home';
   soundOfWater();if(world)world.resize();
@@ -197,18 +299,22 @@ function load(stage){
 }
 function raceKeys(stage){
   $('keys').dataset.dock='';
-  app.dataset.ocean='false';
-  text('stage','0'+(stage+1)+'   /   '+names[stage]);
+  app.dataset.ocean='false';app.dataset.activity='';
+  text('hook',t(6));$('hook').setAttribute('aria-label',t(6));
+  $('hook').title=t(6);$('jump').title=t(4);
+  text('stage','0'+(stage+1)+'   /   '+stageName(stage));
   text('jump',t(4));$('jump').setAttribute('aria-label',t(4));
   $('keys').innerHTML='<kbd>'+(stage===2?'← →':'W A S D')+'</kbd>'+t(3)+'<kbd>SPACE</kbd>'+t(4)+(stage===2?'<kbd>E</kbd>'+t(5)+' · '+t(6):'');
 }
 function home(){total=nuts=quota=falls=0;practice=-1;district=ShiftSim.terminal();load(0);language();setMode('home');if(live)world.frame(.4,true)}
-function begin(i=-1){
+let portEntry='walk';
+function begin(i=-1,entry='walk'){
+  portEntry=entry;
   audioOn();district=ShiftSim.terminal();practice=i;splits=[];total=nuts=quota=falls=0;
-  play(430,800,.18);load(Math.max(0,i));setMode('play');if(i===-2)sim.enterPort(true);hud()
+  play(430,800,.18);load(Math.max(0,i));setMode('play');if(i===-2)sim.enterPort(true,entry);hud()
 }
 function dialog(which,tag,title,info,primary,callback){
-  text('restart',t(18));$('restart').onclick=()=>begin(practice);
+  text('restart',t(18));$('restart').onclick=()=>begin(practice,portEntry);
   text('overline',tag);text('headline',title);text('info',info);text('proceed',primary);
   $('menu').hidden=which==='help';$('restart').hidden=which!=='pause';
   $('classic').hidden=which!=='help';
@@ -218,7 +324,7 @@ function dialog(which,tag,title,info,primary,callback){
     Array.from($('medals').children).forEach((el,i)=>el.classList.toggle('lit',i===0||(i===1?!falls||nuts===quota:!falls&&nuts===quota)));
     $('splits').replaceChildren(...splits.map((time,i)=>{
       const row=document.createElement('div'),v=document.createElement('b');
-      row.textContent='0'+(i+1)+'  /  '+names[i];v.textContent=fmt(time);row.append(v);return row;
+      row.textContent='0'+(i+1)+'  /  '+stageName(i);v.textContent=fmt(time);row.append(v);return row;
     }));
   }
   action=callback;setMode(which)
@@ -226,15 +332,19 @@ function dialog(which,tag,title,info,primary,callback){
 function pause(){
   if(mode!=='play'||sim.ended)return;
   if(sim.port){
-    const sea=sim.dock.sea.active;
-    dialog('pause',label(sea?'ocean':'port'),t(15),label(sea?(isTouch?'touchSea':'seaTip'):(isTouch?'touchGuide':'guide'))+'\n\n'+$('mission').textContent,t(16),()=>setMode('play'));
+    const d=sim.dock;
+    const [title,tip]=d.mode==='ship'?['ship',isTouch?'shipTouch':'shipTip']:
+      d.mode==='swim'?['reef',isTouch?'swimTouch':'swimTip']:d.mode==='fork'&&portEntry==='pallets'&&d.haul<0&&d.delivered<3?['modepallets','palletTip']:
+      d.mode==='fork'?['modecontainers',isTouch?'forkTouch':'forkTip']:
+      d.sea.active?['ocean',isTouch?'touchSea':'seaTip']:['port',isTouch?'touchGuide':'guide'];
+    dialog('pause',label(title),t(15),label(tip)+(title==='ocean'?' '+label('sailOut'):title==='ship'?'\n'+(isTouch?label('camera'):'C')+' · '+label('bridge')+'\n'+t(2)+' '+(read('storm')||0)+'/24':'')+'\n\n'+$('mission').textContent,t(16),()=>setMode('play'));
     if(!sim.free){text('restart',label('back'));$('restart').onclick=()=>{setMode('play');returnToCourse()}}
     return
   }
-  dialog('pause',names[sim.stage],t(15),t(24)+'   '+fmt(total+sim.time)+'     /     '+t(23)+'   '+(falls+sim.falls)+'\n\n'+t(sim.stage===2?(isTouch?11:10):8+sim.stage),t(16),()=>setMode('play'));
+  dialog('pause',stageName(sim.stage),t(15),t(24)+'   '+fmt(total+sim.time)+'     /     '+t(23)+'   '+(falls+sim.falls)+'\n\n'+t(sim.stage===2?(isTouch?11:10):8+sim.stage),t(16),()=>setMode('play'));
 }
 function how(){
-  dialog('help','Night Shift',t(17),[t(27),t(isTouch?29:28),names[2]+' · '+t(isTouch?11:10),label(isTouch?'touchGuide':'guide'),label('toSea')+' '+label(isTouch?'touchSea':'seaTip')].join('\n\n'),t(26),()=>setMode('home'))
+  dialog('help','Night Shift',t(17),[t(27),t(isTouch?29:28),stageName(2)+' · '+t(isTouch?11:10),label(isTouch?'touchGuide':'guide'),label(isTouch?'forkTouch':'forkTip'),label(isTouch?'swimTouch':'swimTip'),label('toSea')+' '+label(isTouch?'touchSea':'seaTip'),label('sailOut')+' '+label(isTouch?'shipTouch':'shipTip')].join('\n\n'),t(26),()=>setMode('home'))
 }
 function record(key,v){
   const old=Number(read('best-'+key));
@@ -249,7 +359,7 @@ function finish(){
   if(practice===-1)personal=record('all',total);
   const summary=t(24)+'   '+fmt(total)+'\n⬡   '+nuts+' / '+quota+'      •      '+(falls?t(23)+'   '+falls:t(31))+
     '\n'+t(2)+'   '+fmt(Number(read('best-'+(practice<0?'all':practice)))||total);
-  dialog('finish',personal?t(22):'Night Shift',practice<0?t(21):t(20),summary,t(39),()=>begin(practice))
+  dialog('finish',personal?t(22):'Night Shift',practice<0?t(21):t(20),summary,t(39),()=>begin(practice,portEntry))
 }
 // These instruments live in the existing dock HUD so deployed index pages
 // can use the new game scripts without changing any site navigation.
@@ -259,6 +369,11 @@ $('dockHud').insertAdjacentHTML('beforeend',
   '<div class="rpm"><i></i></div><div class="power"><span></span><em><i></i></em></div></div>'+
   '<button id="retrySea"></button>');
 let boostHeld=false,newHeat=false;
+function seaTarget(d,p){
+  const v=d.sea,q=v.ships[v.passed];
+  if(q&&ShiftSim.pierDistance(d,p)>1600&&q.z-p.z>120)return null;
+  return q
+}
 function seaMap(g,canvas,d,p){
   const v=d.sea,w=canvas.width,h=canvas.height,ox=w*.5,oy=h*.706;
   const k=1.01,sn=Math.sin(d.turn),cs=Math.cos(d.turn);
@@ -268,7 +383,7 @@ function seaMap(g,canvas,d,p){
   g.strokeStyle='#7dd3d326';g.lineWidth=1.65;
   for(const r of [52,104,156]){g.beginPath();g.arc(ox,oy,r,0,Math.PI*2);g.stroke()}
   g.beginPath();g.moveTo(ox,0);g.lineTo(ox,h);g.moveTo(0,oy);g.lineTo(w,oy);g.stroke();
-  const target=v.ships[v.passed],tx=target?target.gx:ShiftSim.channel.x,tz=target?target.z:ShiftSim.channel.outer;
+  const target=seaTarget(d,p),tx=target?target.gx:p.x*2-d.places.berth.x,tz=target?target.z:p.z*2-d.places.berth.z;
   let [a,b]=local(tx,tz);
   const scale=Math.min(1,(w*.5-15)/Math.max(.01,Math.abs(a-ox)),(b<oy?oy-16:h-oy-16)/Math.max(.01,Math.abs(b-oy)));
   a=ox+(a-ox)*scale;b=oy+(b-oy)*scale;
@@ -292,25 +407,94 @@ function seaMap(g,canvas,d,p){
   g.beginPath();g.moveTo(0,-17);g.lineTo(11,10);g.lineTo(0,6);g.lineTo(-11,10);g.closePath();
   g.lineWidth=4;g.strokeStyle='#09262e';g.stroke();g.fillStyle='white';g.fill();g.restore();
 }
+function reefMap(g,map,d,p){
+  const c=d.reef,x=map.width/2,y=map.height/2,cs=Math.cos(d.turn),sn=Math.sin(d.turn);
+  const radius=y-13,scale=radius/32;
+  function dot(x,y,r,color){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=color;g.fill()}
+  function mark(q){
+    const a=q.x-p.x,b=q.z-p.z,k=Math.min(scale,radius/Math.max(.01,Math.hypot(a,b)));
+    return [x+(a*cs-b*sn)*k,y+(a*sn+b*cs)*k]
+  }
+  g.fillStyle='#083747';g.fillRect(0,0,2*x,2*y);
+  g.strokeStyle='#8aefea45';g.lineWidth=2;
+  for(const r of [radius/3,2*radius/3,radius]){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke()}
+  g.fillStyle='#5defe31f';g.beginPath();g.moveTo(x,y);g.arc(x,y,radius,-2.18,-.96);g.fill();
+  for(const b of d.blocks)if(b.wet&&b.state!=='yard'){
+    const [a,v]=mark(b);g.fillStyle='#e38059';g.fillRect(a-8,v-5,16,10)
+  }
+  for(const q of c.pearls)if(!q.taken){
+    const [a,v]=mark(q);
+    if(q===c.next){
+      g.strokeStyle='#ffca61';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(a,v);g.stroke();
+      dot(a,v,14,'#ffbf5544');dot(a,v,9,'#ffc35c')
+    }else dot(a,v,6,'#85e7f4')
+  }
+  dot(x,y,9,'#0f303d');dot(x,y,6,'white')
+}
+function shipMap(g,map,d){
+  const v=d.sea,c=d.storm,w=map.width,h=map.height;
+  g.save();g.fillStyle='#143742';g.fillRect(0,0,w,h);
+  g.translate(w*.5,h*.41);
+  g.strokeStyle='#609499';g.lineWidth=2;
+  for(const i of [-1,1])for(let k=0;k<3;k++){
+    g.beginPath();g.moveTo(i*67,k*24);g.lineTo(i*(k===0?155:130),k*24);g.stroke()
+  }
+  g.rotate(-v.roll);
+  g.fillStyle=v.charge<.39?'#ff9168':'#87efde';
+  g.beginPath();g.moveTo(-62,-12);g.lineTo(62,-12);g.lineTo(41,24);g.lineTo(-41,24);g.fill();
+  for(let i=0;i<24;i++){
+    g.fillStyle=c.removed.has(i)?'#38555b':'#edbb68';
+    g.fillRect((i%6)*18-53,Math.floor(i/6)*13-65,16,11);
+  }
+  g.restore();g.fillStyle='#0c282f';g.fillRect(0,h-69,w,69);
+  for(let i=0;i<8;i++){
+    g.fillStyle=i<Math.min(8,c.crests)?'#efbf73':'#3e6067';g.fillRect(16+i*39,h-58,32,6)
+  }
+  g.fillStyle='#e2f5f7';g.textAlign='center';g.font='bold 25px Arial';
+  g.fillText(label('roll')+' '+Math.round(Math.abs(v.roll)*180/Math.PI)+'°   ·   '+c.km.toFixed(2)+' '+label('km'),w*.5,h-15)
+}
+function reefHud(d,p){
+  const c=d.reef,q=c.next,m=' '+label('metres');
+  text('stage',label('reef'));text('mission',label('pearls')+'  '+c.found+'/5  ·  '+fmt(c.time));
+  const arrow=q?(q.y>p.y+1?'↑':q.y<p.y-1?'↓':'≈'):'';
+  text('objective',label('depth')+' '+(-p.y).toFixed(1)+m+'\n'+
+    (q?'◆  '+arrow+'  '+(-q.y).toFixed(1)+m:label('manta')+'\n'+t(2)+' '+fmt(Number(read('best-reef'))||c.result)));
+  text('jump',label('rise'));text('hook',label('sink'));
+  $('jump').classList.toggle('hot',arrow==='↑');$('hook').classList.toggle('hot',arrow==='↓');
+  text('use',(isTouch?'':'E  ·  ')+label('surface'));$('use').hidden=false;
+}
+function heading(el,angle,line){
+  el.firstElementChild.style.transform='rotate('+angle+'rad)';
+  if(el.lastElementChild.textContent!==line)el.lastElementChild.textContent=line;
+}
 function seaHud(d,p){
-  const v=d.sea,target=v.ships[v.passed],goal=ShiftSim.channel;
-  const dx=(target?target.gx:goal.x)-p.x,dz=(target?target.z:goal.outer)-p.z;
-  const angle=Math.atan2(dx,-dz)+d.turn;
-  text('stage',label('ocean'));
-  text('mission',v.passed+' / 3   ·   '+fmt(v.time));
-  const bearing=$('bearing');
-  bearing.firstElementChild.style.transform='rotate('+angle+'rad)';
-  const metres=Math.round(Math.hypot(dx,dz));
-  const name=target?'0'+target.number:'⚓';
-  const line=name+'  ·  '+metres+' '+label('metres');
-  if(bearing.lastElementChild.textContent!==line)bearing.lastElementChild.textContent=line;
-  text('objective',v.result?label('oceanDone')+'  '+fmt(Number(read('best-relay'))||v.result):
-    Math.cos(angle)<-.2?label('gateBehind'):isTouch&&v.time<5?label('touchSea'):label('seaGoal'));
+  const v=d.sea,ship=d.mode==='ship',bearing=$('bearing'),meter=$('gauge');
+  const danger=ship&&d.storm.danger;
+  meter.classList.toggle('danger',danger);bearing.classList.toggle('danger',danger);
+  if(ship){
+    const c=d.storm;
+    text('stage',label('ship'));
+    text('mission',label('deck')+' '+c.remaining+'/24  ·  '+(c.crests<8?'≈ '+c.crests+'/8':'≈ '+c.crests));
+    const a=d.angle-Math.PI-ShiftSim.stormBearing;
+    heading(bearing,a,Math.round(Math.acos(Math.cos(a))*180/Math.PI)+'°');
+    text('objective',danger?label(v.speed>21?'brake':'trim'):c.crests>=8||!c.remaining?label('freeSail'):label('headOn'));
+  }else{
+    const target=seaTarget(d,p),berth=d.places.berth;
+    const dx=target?target.gx-p.x:p.x-berth.x,dz=target?target.z-p.z:p.z-berth.z;
+    const angle=Math.atan2(dx,-dz)+d.turn;
+    text('stage',label(target?'moderelay':'ocean'));
+    const km=Math.floor(ShiftSim.pierDistance(d,p)/10)/100;
+    text('mission',v.passed+'/3   ·   '+km.toFixed(2)+' / 3 '+label('km'));
+    heading(bearing,angle,target?'0'+target.number+'  ·  '+Math.round(Math.hypot(dx,dz))+' '+label('metres'):'3 '+label('km'));
+    text('objective',!target?label('sailOut')+'\n'+(v.result?label('oceanDone')+'  '+fmt(Number(read('best-relay'))||v.result):fmt(v.time)):
+      (Math.cos(angle)<-.2?label('gateBehind'):isTouch&&v.time<5?label('touchSea'):label('seaGoal'))+'\n'+fmt(v.time));
+  }
   text('speedValue',String(Math.round(v.speed*3.6)));text('unit',label('unit'));
-  const meter=$('gauge');meter.classList.toggle('boosting',v.boost);
-  meter.style.setProperty('--speed',v.speed/46);meter.style.setProperty('--charge',v.charge);
-  const power=meter.querySelector('.power span');if(power.textContent!==label('boost'))power.textContent=label('boost');
-  text('retrySea',(isTouch?'':'N  ·  ')+label('retrySea'));
+  meter.classList.toggle('boosting',v.boost);
+  meter.style.setProperty('--speed',v.speed/(ship?47:46));meter.style.setProperty('--charge',v.charge);
+  const power=meter.querySelector('.power span'),name=label(ship?'stability':'boost');
+  if(power.textContent!==name)power.textContent=name;
+  text('retrySea',(isTouch?'':'N  ·  ')+label(ship?'retryStorm':'retrySea'));
   text('use',(isTouch?'':'E  ·  ')+label('pier'));
   text('jump',label('boost'));
   $('jump').classList.toggle('hot',v.boost);
@@ -318,6 +502,8 @@ function seaHud(d,p){
 function mapDraw(d,p){
   const map=$('map'),g=map.getContext('2d');
   if(!g)return;
+  if(d.mode==='swim')return reefMap(g,map,d,p);
+  if(d.mode==='ship')return shipMap(g,map,d);
   if(d.sea.active)return seaMap(g,map,d,p);
   const sailing=d.mode==='boat';
   const k=sailing?3.43:5.78,x=a=>map.width/2+k*a,z=a=>(sailing?213:121)+k*(sailing?a+14:a);
@@ -328,7 +514,9 @@ function mapDraw(d,p){
   }
   g.clearRect(0,0,map.width,map.height);g.fillStyle='#133d4c';g.fillRect(0,0,map.width,map.height);
   rect(0,0,52,34,'#426066');
-  for(const b of d.blocks)rect(b.x,b.z,b.w,b.d,'#233e46');
+  const plan=d.mode==='fork'?ShiftSim.forkPlan(d):null;
+  for(const b of d.blocks)if(!b.state||b.state==='yard')rect(b.x,b.z,b.w,b.d,b===plan?.b?'#ffda91':b.state?'#2b4e57':'#213b44');
+  if(plan&&d.haul>=0)rect(plan.x,plan.z,plan.w,plan.d,plan.action==='blocked'?'#ff7054':'#84f2df');
   const r=d.places;
   if(!sailing){
     for(const c of d.crates)if(!c.done&&d.crates[d.carried]!==c)rect(c.x,c.z,2.9,2.9,'#f3b34b');
@@ -344,29 +532,41 @@ function mapDraw(d,p){
   dot(p,'#0d232c',11);dot(p,'#ffffff',7.5)
 }
 function dockHud(){
-  const d=sim.dock,boat=d.mode==='boat',ride=d.mode!=='walk';
-  const offshore=d.sea.active;
+  const d=sim.dock,boat=d.mode==='boat',fork=d.mode==='fork',swim=d.mode==='swim';
+  const offshore=d.sea.active,plan=fork?ShiftSim.forkPlan(d):null;
+  const action=plan?.action||(fork||boat?'horn':'');
+  if(app.dataset.activity!==d.mode){app.dataset.activity=d.mode;hoverMap=0}
   if(app.dataset.ocean!==String(offshore))app.dataset.ocean=String(offshore);
-  if(!offshore){
-    text('stage',label('port'));
-    text('mission',label('cargo')+'  '+d.delivered+'/3   ·   '+label('buoys')+'  '+d.beacons+'/5');
-    text('objective',label(boat?(d.beacons===5||sim.p.z< -42?'toSea':'taskBoat'):ride?(d.delivered===3?'forkDone':d.carried===null?'taskFork':'taskCrane'):'taskWalk'));
+  if(swim)reefHud(d,sim.p);
+  else if(offshore){seaHud(d,sim.p);$('use').hidden=false}
+  else{
+    const pallets=fork&&(d.carried!==null||(portEntry==='pallets'&&d.delivered<3&&d.haul<0));
+    text('stage',label(fork?(pallets?'modepallets':'modecontainers'):boat?'modebuoys':'port'));
+    const palletsDone=label('cargo')+'  '+d.delivered+'/3',buoysDone=label('buoys')+'  '+d.beacons+'/5';
+    text('mission',pallets?palletsDone:boat?buoysDone:
+      fork?label('moved')+' '+d.moves+'  ·  '+label('overboard')+' '+d.sunk:palletsDone+'   ·   '+buoysDone);
+    text('objective',label(boat?(d.beacons===5||sim.p.z< -42?'toSea':'taskBoat'):
+      fork?(d.haul>=0?'haul':d.carried!==null?'taskCrane':pallets?'palletTip':portEntry==='containers'?'boxTip':'taskFork'):'taskWalk'));
     text('use',d.near?(isTouch?'':'E  ·  ')+label(d.near):'');
     $('use').hidden=!d.near;
-    text('jump',ride?label('horn'):t(4));
-    $('jump').classList.remove('hot');
-  }else{seaHud(d,sim.p);$('use').hidden=false}
+    text('jump',action?label(action):t(4));
+    $('jump').classList.toggle('hot',!!plan&&plan.action!=='blocked');
+  }
   text('backUp',(isTouch?'':'R  ·  ')+(sim.free?t(19):label('back')));
   $('keys').classList.remove('ready');
-  const sig=lang+'-'+d.mode+'-'+offshore;
+  const sig=[lang,d.mode,offshore,action,isTouch].join('-');
   if($('keys').dataset.dock!==sig){
-    $('jump').setAttribute('aria-label',$('jump').textContent);
+    if(!swim){text('hook',t(6));$('hook').classList.remove('hot')}
+    for(const id of ['jump','hook']){
+      $(id).setAttribute('aria-label',$(id).textContent);$(id).title=$(id).textContent
+    }
     $('keys').dataset.dock=sig;
     $('keys').innerHTML=offshore?
       '<kbd>W S</kbd>'+label('speed')+'<kbd>A D</kbd>'+label('steer')+'<kbd>SPACE</kbd>'+label('boost')+'<kbd>C</kbd>'+label('camera'):
-      '<kbd>W A S D</kbd>'+t(3)+'<kbd>E</kbd>'+label('interact')+'<kbd>SPACE</kbd>'+(ride?label('horn'):t(4))+'<kbd>C</kbd>'+label('camera')
+      swim?'<kbd>W A S D</kbd>'+t(3)+'<kbd>SPACE</kbd>'+label('rise')+'<kbd>SHIFT</kbd>'+label('sink')+'<kbd>C</kbd>'+label('camera'):
+      '<kbd>W A S D</kbd>'+t(3)+'<kbd>E</kbd>'+label('interact')+'<kbd>SPACE</kbd>'+$('jump').textContent+'<kbd>C</kbd>'+label('camera')
   }
-  text('hint','');$('swing').hidden=true;
+  text('hint',!isTouch&&plan?(action==='blocked'?'':'SPACE  ·  ')+label(action):'');$('swing').hidden=true;
   if(d.time>=hoverMap||d.time<hoverMap-.11){mapDraw(d,sim.p);hoverMap=d.time+.053}
 }
 function returnToCourse(){
@@ -378,6 +578,7 @@ function lens(){
   if(!sim.port)return;
   const d=sim.dock;
   d.zoom=d.zoom===1?.625:d.zoom<1?1.53:1;
+  if(d.mode==='ship'&&d.zoom<.8)toast(label('bridge'));
 }
 function interactNow(){
   if(!sim.port||mode!=='play')return;
@@ -410,7 +611,11 @@ function hud(){
   const p=sim.p;
   if(app.dataset.port!==String(sim.port))app.dataset.port=String(sim.port);
   $('blackout').style.opacity=sim.respawn?Math.sin((sim.respawn/.54)*Math.PI)*.97:0;
-  if(sim.port){dockHud();return}
+  if(sim.port){
+    const d=sim.dock;
+    if(d.mode==='swim'||d.mode==='ship')$('blackout').style.opacity=d.mode==='swim'?d.reef.entry*1.6:Math.max(0,1-d.storm.time*1.8);
+    dockHud();return
+  }
   if($('keys').dataset.dock)raceKeys(sim.stage);
   text('clock',fmt(total+sim.time));
   text('nuts',sim.collected+' / '+sim.goal);
@@ -436,7 +641,7 @@ function input(){
   const down=(...c)=>c.some(k=>keys.has(k))?1:0;
   const result={x:touch.x+down('ArrowRight','KeyD')-down('ArrowLeft','KeyA'),
     z:touch.z+down('ArrowDown','KeyS')-down('ArrowUp','KeyW'),hook:hold||down('KeyE'),jump,use:interact,
-    boost:boostHeld||down('Space','ShiftLeft','ShiftRight'),retry:newHeat};
+    boost:boostHeld||down('Space','ShiftLeft','ShiftRight'),sink:hold||down('ShiftLeft','ShiftRight'),retry:newHeat};
   jump=interact=newHeat=false;return result;
 }
 let measure=0,frames=0;
@@ -451,7 +656,7 @@ function loop(ms){
     if(toastTime>0){toastTime-=dt;if(toastTime<=0)text('toast','')}
     hud();
   }
-  if(!document.hidden){
+  if(!document.hidden&&mode!=='classic'){
     if((!menu||live)&&(running||(menu&&!motion)||app.dataset.dirty)){
       world.frame(dt,menu,!running&&(!menu||motion));delete app.dataset.dirty;
     }
@@ -466,7 +671,7 @@ function on(id,fn){$(id).onclick=fn}
 on('sound',()=>{enabled=!enabled;audioOn();save('audio',enabled?'yes':'no');$('sound').setAttribute('aria-pressed',enabled);play(750,990,.2)});
 $('sound').setAttribute('aria-pressed',enabled);
 $('lang').onchange=()=>{lang=$('lang').value;save('lang',lang);language();$('lang').blur()};
-on('help',how);on('menu',home);on('pause',pause);on('proceed',()=>action());on('restart',()=>begin(practice));
+on('help',how);on('menu',home);on('pause',pause);on('proceed',()=>action());on('restart',()=>begin(practice,portEntry));
 on('start',()=>begin());on('explore',()=>begin(-2));
 on('retrySea',()=>{if(mode==='play'&&sim.dock.sea.active)newHeat=true});
 on('backUp',returnToCourse);on('use',interactNow);on('lens',lens);
@@ -490,7 +695,29 @@ $('studio').onpointermove=e=>{
 };
 $('studio').onlostpointercapture=()=>spin=null;
 document.addEventListener('pointerdown',e=>{if(!$('mobile').hidden&&!e.target.closest('.site-header'))nav(false)});
-for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>begin(Number(b.dataset.go));
+// The original 2D crane runs in its own document, loaded only on demand.
+function openClassic(){
+  setMode('classic');
+  const frame=document.createElement('iframe'),embedded=$('classicOffline');
+  frame.id='craneGame';frame.title=label('modeclassic');
+  frame.name='night-shift-'+lang;frame.allowFullscreen=true;
+  if(embedded)frame.srcdoc=JSON.parse(embedded.textContent);
+  else frame.src=$('classic').href;
+  app.append(frame);frame.focus();
+}
+window.addEventListener('message',e=>{
+  const frame=$('craneGame');
+  if(!frame||e.source!==frame.contentWindow||e.data!=='night-shift:menu')return;
+  frame.remove();home();
+  document.querySelector('[data-go="classic"]').focus({preventScroll:true});
+});
+on('classic',e=>{if($('classicOffline')){e.preventDefault();openClassic()}});
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{
+  const key=b.dataset.go;
+  if(key==='classic')openClassic();
+  else if(/^\d$/.test(key))begin(Number(key));
+  else begin(-2,key);
+};
 $('full').hidden=!document.fullscreenEnabled;
 on('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await app.requestFullscreen()}catch{$('full').hidden=true}});
 window.addEventListener('keydown',e=>{
@@ -547,7 +774,7 @@ $('stick').onlostpointercapture=e=>{if(e.pointerId===touch.id){touch.id=null;tou
 $('hook').onpointerdown=e=>{hold=true;$('hook').setPointerCapture(e.pointerId)};
 $('hook').onlostpointercapture=()=>hold=false;
 $('jump').onpointerdown=e=>{
-  if(sim.dock.sea.active){boostHeld=true;$('jump').setPointerCapture(e.pointerId)}
+  if(sim.dock.sea.active||sim.dock.mode==='swim'){boostHeld=true;$('jump').setPointerCapture(e.pointerId)}
   else jump=true;
   e.preventDefault()
 };

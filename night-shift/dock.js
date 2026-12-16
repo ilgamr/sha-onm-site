@@ -60,7 +60,7 @@ root.buildQuay=function(T,d,kit){
     box(yellow,0,.008,16.7*s,52,.014,.10);box(yellow,25.66*s,.009,0,.12,.014,34);
     for(let j=-24;j<=24;j+=3){
       box(ink,j,-.42,17*s,.56,.85,.32);
-      if(j%6===0){rod(ink,j,.17,16.72*s,.28,.36);rod(yellow,j,.36,16.72*s,.39,.10)}
+      if(j%6===0&&(j!==0||s<0)){rod(ink,j,.17,16.72*s,.28,.36);rod(yellow,j,.36,16.72*s,.39,.10)}
     }
     for(let z=-14;z<=14;z+=3.4)box(white,s*2.95,.012,z,.095,.018,1.55);
     for(let x=-24;x<=24;x+=3.4)if(Math.abs(x)>3.3)box(white,x,.013,s===1?6.6:-2,1.2,.018,.088);
@@ -71,6 +71,17 @@ root.buildQuay=function(T,d,kit){
     }
   }
   for(let j=0;j<12;j++)box(0xc0bdb3,-1.85+j*.35,.015,-2.7,.2,.02,1.15);
+  // Leave the direct path from spawn to the water clear between the moorings.
+  const diveMark=mapMat(texture(384,160,g=>{
+    g.lineWidth=10;g.strokeStyle='#a3f3f1';g.lineCap='round';
+    for(const y of [90,132]){
+      g.beginPath();
+      for(let i=0;i<=300;i++)g.lineTo(42+i,y+10*sin(i*pi/50));
+      g.stroke()
+    }
+    g.fillStyle='#a3f3f1';g.beginPath();g.moveTo(152,9);g.lineTo(232,9);g.lineTo(192,59);g.fill()
+  }),.85);
+  floor(diveMark,white,0,.032,15.06,3.45,1.44);
   floor(stencil('O&M    /    07'),white,1,.019,11.1,6.9,1.45);
   const yardLabel=stencil('BERTH   07');
   floor(yardLabel,white,8,.023,-11.6,5.1,1.34);
@@ -154,16 +165,24 @@ root.buildQuay=function(T,d,kit){
     }
     box(white,0,h*.65,depth/2+.05,w*.3,.28,.041)
   };
+  // Ghost just the load when the driver reverses toward the camera. Shared
+  // container paint is also used by the rest of the port and must stay opaque.
+  const faded=new Map();
   for(const b of d.blocks){
     if(b.h===12||b.h===1.75)continue;
-    const obj=group(yard,b.x,0,b.z);rack.push({obj,b});
-    if(b.h===5.6||b.h===2.8){
-      for(let j=0;j<Math.round(b.h/2.8);j++){
-        const marked=(b.w>=5&&b.d<=3.1&&b.z<0)||(rack.length+j)%4===0;
-        drawCrate(0,2.8*(j+1),0,b.w,2.8,b.d,(rack.length+j)%5,marked);
-      }
+    const obj=group(yard,b.x,b.base||0,b.z);rack.push({obj,index:d.blocks.indexOf(b)});
+    if(b.state){
+      drawCrate(0,2.8,0,b.w,2.8,b.d,b.shade,b.id%3!==1);
     }else crate(b.w,b.h-.18,b.d);
-    floor(dec.shadow,0x070f19,0,.026,0,b.w+2,b.d+2);flush(obj)
+    floor(dec.shadow,0x070f19,0,.026,0,b.w+2,b.d+2);flush(obj);
+    if(b.state)for(const part of obj.children){
+      const mat=part.material;part.solid=mat;
+      if(mat===dec.shadow)continue;
+      if(!faded.has(mat)){
+        const ghost=mat.clone();ghost.opacity=.24;ghost.transparent=true;ghost.depthWrite=false;
+        faded.set(mat,ghost)
+      }
+    }
   }
   for(const c of d.crates){
     const obj=group(yard);crate();flush(obj);
@@ -172,30 +191,95 @@ root.buildQuay=function(T,d,kit){
     pack(plane,dec.arrow,0xffce45,0,2.24,0,.98,.84,1,0,0,pi);
     flush(mark);cargo.push({obj,c,mark})
   }
-  // Wheels spin around the axle. Forks and load rotate with the chassis.
-  const truck=group(yard);
-  box(ink,0,.5,0,1.84,.48,2.52);box(yellow,0,.8,-.3,1.87,.61,1.96);
-  box(paint,0,1.12,-.87,1.76,.48,.52);box(ink,0,1.38,-.87,1.72,.08,.48);
-  box(ink,0,.99,0,.93,.23,.94);box(ink,0,1.45,-.54,.9,.82,.21);
-  box(metal,0,1.26,.57,.14,.75,.15);rod(ink,0,1.62,.53,.5,.095);
-  box(ink,0,3.21,-.12,1.92,.12,1.99);box(yellow,0,3.29,-.12,1.95,.11,2.03);
-  rod(orange,.58,3.48,-.62,.24,.32,flat);lamp(.58,3.55,-.62,orange,1.54);
+  // Per-box transforms also drive the collision footprints in the simulation.
+  const pickupFrame=group(yard),marks=new T.MeshBasicMaterial({color:blue,depthWrite:false,transparent:true,opacity:.9});
   for(const s of [-1,1]){
-    box(metal,s*.79,1.98,-.86,.085,2.46,.085);box(ink,s*.83,1.97,.88,.088,2.46,.088);
-    box(ink,s*.66,1.68,1.25,.15,3.1,.2);box(metal,s*.61,1.65,1.39,.07,2.93,.12);
-    box(0xaabbc1,s*.57,.32,2.19,.158,.112,1.69);
-    box(warm,s*.66,.92,1.12,.26,.23,.12,flat);
-    box(red,s*.67,.86,-1.32,.26,.17,.06,flat)
+    for(const u of [-1,1]){
+      box(white,.48*s,0,.39*u,.022,.14,.23,marks);
+      box(white,.39*s,0,.48*u,.21,.14,.023,marks)
+    }
   }
-  box(ink,0,2.99,1.25,1.47,.18,.18);face(dec.stripe,0,3,1.36,1.46,.171);
+  flush(pickupFrame);
+  const truck=group(yard),mast=group(truck,0,0,1.22),carriage=group(mast),beacon=group(truck,.65,3.52,-.69);
+  const badgeTruck=new T.MeshBasicMaterial({map:kit.badge,transparent:true,depthWrite:false});
+  const amber=0xffac13,rubber=0x111c24,chrome=0xcad4d8;
+  const axle=new T.CylinderGeometry(.5,.5,1,24);
+  truck.name='O&M • H35 terminal lift';
+  box(rubber,0,.48,-.06,1.92,.47,2.69);
+  box(amber,0,.8,-.14,1.94,.64,2.41);
+  // Tapered counterweight, radiator, exhaust, warning stickers and tow pin.
+  hull(truck,[[-1.66,.68,1.34,.34],[-1.51,.925,1.44,.34],[-.84,.97,1.41,.3]],
+    [[.9,0],[1,.14,ink],[1,.68,yellow],[.98,.93,amber],[.94,1,ink]],paint);
+  box(rubber,0,.92,-1.665,1.03,.65,.075);
+  for(let i=0;i<7;i++)box(0x536472,0,.704+.073*i,-1.71,.97,.024,.04);
+  box(ink,0,.45,-1.72,.37,.16,.18);rod(chrome,0,.46,-1.79,.08,.31);
+  pack(plane,badgeTruck,white,0,.93,-1.74,.39,.39,1,0,pi);
+  rod(metal,-.72,1.89,-1.23,.122,1.27);rod(rubber,-.72,2.59,-1.23,.155,.17);
+  rod(chrome,-.72,1.86,-1.23,.16,.66);
+  for(let j=0;j<5;j++)rod(ink,-.72,1.7+.079*j,-1.23,.165,.018);
+  // Seat, lap belt, wheel, lever bank and column display.
+  box(metal,0,1.16,-.07,1.04,.14,.93);box(rubber,0,1.29,-.12,.94,.17,.81);
+  box(ink,0,1.63,-.61,.88,.84,.18);box(rubber,0,1.97,-.653,.81,.29,.21);
+  box(orange,0,1.39,-.45,.88,.074,.077);
+  beam(ink,[0,1.01,.78],[0,1.79,.54],.133);
+  pack(new T.TorusGeometry(.248,.034,8,20),steel,rubber,0,1.81,.535,1,1,1,1.04);
+  rod(metal,0,1.81,.535,.113,.09);
+  for(const s of [-1,1])beam(metal,[0,1.81,.535],[s*.234,1.81,.535],.04);
+  box(ink,0,1.66,.818,.56,.29,.126);box(blue,0,1.68,.748,.37,.154,.022,flat);
+  for(let j=0;j<3;j++){rod(ink,.57,1.41,.12+.17*j,.046,.61);rod(j===1?red:orange,.57,1.747,.12+.17*j,.089,.109)}
+  // Slotted overhead cage with side mirrors, access steps and work lights.
+  for(let i=-3;i<=3;i++)box(metal,i*.26,3.235,-.12,.12,.067,1.93);
+  for(const s of [-1,1]){
+    const x=.895*s;
+    box(ink,x,2.23,-.96,.126,2.13,.15);
+    beam(ink,[x,1,.939],[x,3.21,.729],.121);
+    box(amber,x,3.226,-.128,.149,.18,2.052);box(ink,0,3.212,s*.962-.13,1.92,.156,.132);
+    box(ink,x,1.35,-.41,.081,.075,.97);
+    box(chrome,x,1.63,-.94,.052,.51,.052);box(ink,x,2.67,.95,.18,.14,.4);
+    box(rubber,s*1.01,2.65,1.085,.29,.38,.097);box(chrome,s*1.01,2.66,1.031,.226,.317,.025);
+    for(let j=0;j<2;j++){box(metal,1.02*s,.45+j*.246,-.09,.28,.083,.69);
+      for(let k=0;k<5;k++)box(chrome,1.05*s,.492+j*.246,-.33+k*.12,.199,.018,.037)}
+    box(ink,s*.711,1.24,-1.54,.246,.227,.124);
+    box(red,s*.711,1.28,-1.614,.21,.09,.06,flat);box(orange,s*.711,1.165,-1.618,.18,.069,.053,flat);
+    box(ink,s*.65,3.229,.951,.402,.228,.16);box(white,s*.65,3.236,1.046,.322,.127,.044,flat);
+    lamp(s*.65,3.236,1.074,warm,1.05);
+    pack(plane,badgeTruck,white,s*.983,.935,-.56,.302,.302,1,0,s*pi/2);
+    for(const z of [-1,.925])box(amber,s*.89,1.036,z,.669,.103,1.156);
+    // Nested lift channels and polished hydraulic rams.
+    box(ink,s*.677,1.79,1.24,.205,3.41,.21);box(metal,s*.68,1.8,1.368,.086,3.36,.063);
+    rod(ink,s*.49,.998,1.119,.16,1.61);rod(chrome,s*.49,2.52,1.119,.097,1.54);
+    beam(yellow,[s*.81,.64,.74],[s*.81,1.42,1.218],.113)
+  }
+  rod(ink,.65,3.381,-.69,.313,.103);rod(orange,.65,3.524,-.69,.209,.222,flat);
+  box(ink,0,3.39,1.239,1.62,.19,.217);face(dec.stripe,0,3.394,1.36,1.56,.169);
   floor(dec.shadow,0x011829,0,.053,0,3.85,4.32);flush(truck);
-  for(const x of [-.93,.93])for(const z of [-.84,.89]){
-    const wheel=group(truck,x,.43,z);
-    pack(cyl,steel,0x191e25,0,0,0,.87,.33,.87,0,0,pi/2);
-    pack(cyl,steel,0x9facb5,0,0,0,.52,.36,.52,0,0,pi/2);
-    pack(cyl,steel,ink,0,0,0,.24,.39,.24,0,0,pi/2);
-    box(metal,Math.sign(x)*.19,.17,0,.028,.11,.061);
+  lamp(0,0,0,orange,1.65);lamp(0,0,0,warm,.8);flush(beacon);
+  for(const s of [-1,1]){
+    box(metal,s*.61,.065,.99,.196,.122,1.81);
+    pack(kit.cube,steel,chrome,s*.61,.067,1.884,.195,.087,.25,.123);
+    box(ink,s*.61,.52,.11,.165,1.06,.19);
+    box(chrome,s*.84,-.376,-.056,.083,1.96,.09);
+  }
+  box(yellow,0,.41,0,1.938,.366,.218);box(ink,0,.924,0,1.836,.128,.215);
+  for(let j=-3;j<=3;j++)box(metal,.228*j,.685,.015,.046,.47,.089);
+  face(dec.stripe,0,.409,.127,1.92,.295);flush(carriage);
+  for(const s of [-1,1])for(const z of [-.99,.873]){
+    const wheel=group(truck,s*.957,.478,z),tread=0x273137;
+    for(const [c,r,w] of [[rubber,.944,.375],[metal,.606,.398],[yellow,.494,.424],[ink,.204,.46]]){
+      pack(axle,steel,c,0,0,0,r,w,r,0,0,pi/2)
+    }
+    for(let j=0;j<20;j++){
+      const a=tau*j/20;
+      pack(kit.cube,steel,tread,0,.473*cos(a),.473*sin(a),.357,.037,.083,a,0,0);
+      if(j%2===0)box(chrome,.216*s,.179*cos(a),.179*sin(a),.043,.046,.046);
+    }
     flush(wheel);wheels.push(wheel)
+  }
+  const rings=[];
+  for(let i=0;i<3;i++){
+    const mat=new T.MeshBasicMaterial({color:0xcaefff,transparent:true,opacity:.65,depthWrite:false,side:T.DoubleSide});
+    const ring=new T.Mesh(new T.RingGeometry(.89,1,48),mat);
+    ring.rotation.x=-pi/2;yard.add(ring);rings.push(ring)
   }
   // Cross sections run from transom to bow. Each coloured band follows
   // the keel, chine and raised sheer instead of cutting through a box.
@@ -657,8 +741,28 @@ root.buildQuay=function(T,d,kit){
     if(!inView)return;
     lights.visible=lampMachine.visible=d.lit;
     const f=d.places.fork;
+    const plan=ShiftSim.forkPlan(d);
     truck.position.set(f.x,0,f.z);truck.rotation.y=f.angle;
-    for(const w of wheels)w.rotation.x=d.forks*2.32;
+    beacon.visible=drive;beacon.rotation.y=y*6.7;
+    carriage.position.y=.26+2.95*d.raise+(d.carried===null?0:.11);
+    pickupFrame.visible=drive&&!!plan;
+    if(pickupFrame.visible){
+      const {b,action}=plan;
+      const pick=action==='grab';
+      marks.color.set(pick?0x6bfff9:action==='tip'?0xffad22:action==='blocked'?0xff4e43:0x51efae);
+      pickupFrame.position.set(plan.x,pick?b.h+.09:action==='tip'?-.31:plan.base+.08,plan.z);
+      pickupFrame.scale.set(b.w,1,b.d);
+      marks.opacity=.78+.21*sin(5*y)
+    }
+    for(const [i,ring] of rings.entries()){
+      const b=d.sprayBox,age=b?b.age-.71-i*.15:10;
+      ring.visible=age>=0&&age<1.7;
+      if(ring.visible){
+        ring.position.set(b.x,ShiftSim.water(b.x,b.z,y)+.16,b.z);
+        ring.scale.setScalar(1.8+age*4);ring.material.opacity=.69*Math.max(0,1-age/1.7)
+      }
+    }
+    for(const w of wheels)w.rotation.x=d.forks*2.09;
     lift.position.set(6,d.lift?p.y:0,5);
     const t=Math.min(1,d.loadAge/3.75),rise=Math.min(1,t*3),slide=Math.max(0,Math.min(1,3*t-1)),end=Math.max(0,t*3-2);
     const hy=1.72+7.2*rise-6.86*end,hz=-12-8.9*slide,slot=i=>-10.92+2.76*i;
@@ -686,7 +790,34 @@ root.buildQuay=function(T,d,kit){
       sprite.scale.setScalar(Math.min(2.9,1.12+dist*.052));
     }
     // Hide individual stacks only when they are between the camera and the player.
-    for(const {b,obj} of rack){
+    for(const {index,obj} of rack){
+      const b=d.blocks[index];
+      obj.rotation.set(0,0,0);
+      if(b.state==='sunk'){obj.visible=false;continue}
+      if(b.state==='lift'){
+        const k=ShiftSim.clamp(d.raise,0,1),rise=k*k*(3-2*k);
+        obj.visible=true;
+        obj.position.set(b.fromX+(plan.x-b.fromX)*rise,b.fromY+(3.28-b.fromY)*rise,b.fromZ+(plan.z-b.fromZ)*rise);
+        const x=obj.position.x-p.x,z=obj.position.z-p.z,sn=sin(d.turn),cs=cos(d.turn);
+        const between=x*sn+z*cs>.36&&Math.abs(x*cs-z*sn)<(Math.abs(cs)*b.w+Math.abs(sn)*b.d)*.5+.72;
+        for(const part of obj.children){
+          part.visible=part.solid!==dec.shadow;
+          part.material=between&&part.visible?faded.get(part.solid):part.solid
+        }
+        obj.raised=true;continue;
+      }
+      if(obj.raised){
+        for(const part of obj.children){part.visible=true;part.material=part.solid}
+        obj.raised=false
+      }
+      if(b.state==='fall'){
+        obj.visible=b.base>-7;obj.position.set(b.x,b.base,b.z);
+        for(const part of obj.children)part.visible=part.solid!==dec.shadow;
+        obj.raised=true;
+        obj.rotation.set(b.dz*.09*b.spin,.14*b.spin,-b.dx*.09*b.spin);continue
+      }
+      const f0=Math.min(1,(b.settle||0)/.38);
+      obj.position.set(b.x,(b.base||0)+(3.28-(b.base||0))*f0*f0*(3-2*f0),b.z);
       const vx=cam.x-p.x,vz=cam.z-p.z,slack=.32;
       let low=.02,high=.99;
       for(const [start,speed,center,size] of [[p.x,vx,b.x,b.w],[p.z,vz,b.z,b.d]]){
@@ -697,6 +828,6 @@ root.buildQuay=function(T,d,kit){
       obj.visible=high<=low||p.y+.14+(cam.y-p.y-.14)*low>b.h;
     }
   }
-  return {yard,update}
+  return {yard,update,hull}
 };
 })(window);

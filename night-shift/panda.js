@@ -404,6 +404,32 @@ root.makePanda=function(T,brand){
     pad(0,-.035,.081,.056);
     for(let j=-1;j<=1;j++)pad(.078*j,.082-.033*abs(j),.026,.029);
   }
+  // Diving equipment lives on the skeleton and follows the same ankle and head joints.
+  const kit=group(anim),visor=group(head),flippers=[];
+  const rubber=new T.MeshPhongMaterial({color:0x053745,shininess:24});
+  const trim=new T.MeshPhongMaterial({color:0xffb625,shininess:36});
+  const vinyl=new T.MeshPhongMaterial({color:0x099cb8,shininess:52});
+  const lens=new T.MeshPhongMaterial({color:0x89ebff,transparent:true,opacity:.19,depthWrite:false,shininess:82});
+  for(let i=0;i<2;i++){
+    const side=i*2-1,shoe=group(boots[i],0,-.074,.046);flippers.push(shoe);
+    oval(shoe,rubber,0,-.012,0,.205,.143,.237,16);
+    oval(shoe,vinyl,0,-.243,.109,.179,.315,.071,18);
+    oval(shoe,trim,0,-.47,.118,.142,.058,.06,18);
+    for(const k of [-1,1])oval(shoe,trim,.112*k,-.29,.142,.014,.218,.019,10);
+    const glass=group(visor,side*.242,-.017,front(.242,-.017)+.071);
+    glass.rotation.y=side*.245;
+    mesh(glass,new T.TorusGeometry(.185,.029,7,32),trim).scale.x=1.15;
+    oval(glass,lens,0,0,.008,.209,.178,.043,20);
+    oval(visor,vinyl,side*.667,.006,.056,.075,.048,.29,14);
+    const tank=group(kit,side*.13,.795,-.45);
+    oval(tank,vinyl,0,0,0,.126,.373,.135,20);
+    mesh(tank,new T.CylinderGeometry(.128,.128,.35,14),trim);
+    mesh(tank,new T.CylinderGeometry(.134,.134,.065,14),rubber);
+    mesh(tank,new T.CylinderGeometry(.049,.049,.086,10),rubber,0,.371,0);
+  }
+  oval(visor,vinyl,0,-.036,front(0,-.036)+.089,.087,.036,.032);
+  const goggles=new T.TorusGeometry(.712,.035,8,54);
+  const strap=mesh(visor,goggles,vinyl,0,.003,-.037);strap.rotation.x=pi/2;strap.scale.y=.728;
   let phase=0,turn=0,landing=0,speed=0,delight=0,wait=0,welcome=0;
   return {body,arms,land(){landing=1},cheer(){delight=1},reset(){
     landing=delight=wait=welcome=speed=phase=0;
@@ -468,6 +494,21 @@ root.makePanda=function(T,brand){
       }else if(i===1&&welcome>0&&!air&&!ride){
         arms[i].rotation.z+=(1.99+.205*cos(6.2*t)-arms[i].rotation.z)*welcome;
         arms[i].rotation.x+=(-.58-arms[i].rotation.x)*welcome;
+      }
+    }
+    const swimming=seat==='swim';
+    kit.visible=visor.visible=swimming;
+    for(const fin of flippers)fin.visible=swimming;
+    if(swimming){
+      const intensity=min(1,Math.hypot(p.vx,p.vy,p.vz)/6),stroke=t*4.65;
+      head.rotation.x=-.77+.08*sin(stroke);head.position.z=.134;
+      anim.rotation.z=.083*sin(stroke);
+      for(let i=0;i<2;i++){
+        const s=i*2-1,beat=stroke+i*pi,reach=.41+.54*intensity;
+        arms[i].rotation.z=s*(1.39+reach*.77*cos(beat));
+        arms[i].rotation.x=-.49+.87*reach*sin(beat);
+        legs[i].rotation.x=.13+sin(beat*1.5+i*pi*.5)*(.19+intensity*.43);
+        boots[i].rotation.x=.19+.27*cos(beat*1.5+i*pi*.5);
       }
     }
     // The strands are randomly distributed. Drawing a prefix preserves
