@@ -1,4 +1,87 @@
 const menuButton=document.querySelector('.menu-toggle');
+(() => {
+  const clip = document.querySelector('#office-overhead');
+  const frame = document.querySelector('.film-frame');
+  const toggle = document.querySelector('#film-play');
+  const expand = document.querySelector('#film-open');
+  const dialog = document.querySelector('#screening');
+  if (!clip || !frame || !toggle || !expand || !dialog) return;
+  const slot = dialog.querySelector('.screening-frame');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let allowed = !motion.matches;
+  let visible = frame.getBoundingClientRect().top < innerHeight && frame.getBoundingClientRect().bottom > 0;
+  let failed = false;
+  let lastButton;
+
+  function paintButton() {
+    const action = clip.paused ? 'Play' : 'Pause';
+    toggle.classList.toggle('stopped', clip.paused);
+    toggle.setAttribute('aria-label', failed ? 'Office video unavailable' : action + ' office video');
+    toggle.title = failed ? 'Office video unavailable' : action + ' video';
+    toggle.disabled = failed;
+  }
+  function sync() {
+    if (allowed && !document.hidden && (dialog.open || visible) && !failed) {
+      if (clip.paused) {
+        const pending = clip.play();
+        if (pending) pending.catch(paintButton);
+      }
+    } else {
+      clip.pause();
+    }
+    paintButton();
+  }
+  function show(event) {
+    if (!dialog.showModal) {
+      if (clip.webkitEnterFullscreen) clip.webkitEnterFullscreen();
+      else if (clip.requestFullscreen) clip.requestFullscreen();
+      return;
+    }
+    lastButton = event.currentTarget;
+    dialog.showModal();
+    document.documentElement.classList.add('show-film');
+    slot.appendChild(clip);
+    clip.controls = true;
+    sync();
+  }
+  function close() {
+    allowed = !clip.paused;
+    clip.controls = false;
+    frame.appendChild(clip);
+    document.documentElement.classList.remove('show-film');
+    if (lastButton) lastButton.focus({preventScroll:true});
+    sync();
+  }
+  const markFailed = () => { failed = true; paintButton(); };
+  clip.muted = true;
+  clip.defaultMuted = true;
+  clip.autoplay = false;
+  clip.addEventListener('play', paintButton);
+  clip.addEventListener('pause', paintButton);
+  clip.addEventListener('error', markFailed);
+  const lastSource = clip.querySelector('source:last-of-type');
+  if (lastSource) lastSource.addEventListener('error', markFailed);
+  toggle.addEventListener('click', () => { allowed = clip.paused; sync(); });
+  expand.addEventListener('click', show);
+  frame.addEventListener('click', show);
+  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', close);
+  document.addEventListener('visibilitychange', () => {
+    if (dialog.open && document.hidden) allowed = !clip.paused;
+    sync();
+  });
+  motion.addEventListener('change', () => { allowed = !motion.matches; sync(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      const entry = entries[entries.length-1];
+      visible = entry.isIntersecting && entry.intersectionRatio >= .1;
+      if (!dialog.open) sync();
+    }, {threshold:[0,.1],rootMargin:'-80px 0px 0px 0px'}).observe(frame);
+  }
+  sync();
+})();
+
 const mobileNav=document.querySelector('#mobile-nav');
 menuButton.addEventListener('click',()=>{const open=menuButton.getAttribute('aria-expanded')==='true';menuButton.setAttribute('aria-expanded',String(!open));menuButton.setAttribute('aria-label',open?'Open menu':'Close menu');mobileNav.hidden=open;});
 mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mobileNav.hidden=true;menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','Open menu');}));
@@ -82,7 +165,8 @@ if (officeVideo) {
       return;
     }
     if (!officeVideo.getAttribute('src')) {
-      officeVideo.src = officeVideo.dataset.src;
+      const useWebm = officeVideo.dataset.webm && officeVideo.canPlayType('video/webm; codecs="vp9"') !== '';
+      officeVideo.src = useWebm ? officeVideo.dataset.webm : officeVideo.dataset.src;
       officeVideo.load();
     }
     const request = officeVideo.play();
