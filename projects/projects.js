@@ -44,7 +44,7 @@
 
   /* ---------- Globe geometry ---------- */
   const globe = $('#globe'), sphere = $('#sphere');
-  const ROWS = 15, STEP = 11, RAD = Math.PI / 180;
+  const ROWS = 15, STEP = 11, RAD = Math.PI / 180, FRONT_MAX = 142;
   function buildRows(n) {
     const lats = Array.from({ length: ROWS }, (_, i) => ((ROWS - 1) / 2 - i) * STEP);
     const cos = lats.map(l => Math.cos(l * RAD));
@@ -58,12 +58,19 @@
     }
     return lats.map((lat, i) => ({ lat, n: counts[i] }));
   }
-  const rows = buildRows(globeOrder.length);
+  const frontCount = Math.min(globeOrder.length, FRONT_MAX);
+  const rows = buildRows(frontCount);
+  {
+    let extra = globeOrder.length - frontCount;
+    const order = rows.map((_, i) => i).sort((a, b) => Math.abs(rows[a].lat) - Math.abs(rows[b].lat));
+    rows.forEach(r => { r.frontN = r.n; });
+    for (let k = 0; extra > 0; k++, extra--) rows[order[k % ROWS]].n++;
+  }
   const tiles = [];
   {
     let k = 0;
     rows.forEach((row, ri) => {
-      const span = 180 / row.n, offset = (ri % 2) * span / 2;
+      const span = 180 / row.frontN, period = row.n * span, offset = (ri % 2) * span / 2;
       for (let j = 0; j < row.n && k < globeOrder.length; j++, k++) {
         const p = globeOrder[k];
         const el = document.createElement('div');
@@ -75,7 +82,7 @@
         img.onload = () => img.classList.add('is-loaded');
         img.src = tileSrc(p.id);
         btn.appendChild(img); el.appendChild(btn); sphere.appendChild(el);
-        tiles.push({ el, p, lat: row.lat, lon0: -90 + (j + 0.5) * span + offset, n: row.n, lastOp: -1 });
+        tiles.push({ el, p, lat: row.lat, lon0: -period / 2 + (j + 0.5) * span + offset, frontN: row.frontN, period, lastOp: -1 });
       }
     });
   }
@@ -88,7 +95,7 @@
     R = size * 0.455;
     const baseW = R * 0.235, maxH = R * STEP * RAD * 0.86;
     tiles.forEach(t => {
-      const arc = R * Math.cos(t.lat * RAD) * Math.PI / t.n;
+      const arc = R * Math.cos(t.lat * RAD) * Math.PI / t.frontN;
       const w = Math.min(baseW, arc * 0.9), h = Math.min(w * 0.74, maxH);
       t.el.style.setProperty('--w', w.toFixed(1) + 'px');
       t.el.style.setProperty('--h', h.toFixed(1) + 'px');
@@ -100,13 +107,16 @@
   const BASE_SPEED = 3.4; // degrees per second
   let rot = 0, speed = reduced.matches ? 0 : BASE_SPEED, target = speed;
   let hovering = false, dragging = false, inView = true, flying = null;
-  const wrap = d => ((d + 90) % 180 + 180) % 180 - 90;
+  const wrap = (d, p = 180) => ((d + p / 2) % p + p) % p - p / 2;
 
   function render(force) {
     for (const t of tiles) {
-      const lon = wrap(t.lon0 + rot);
-      const z = Math.cos(t.lat * RAD) * Math.cos(lon * RAD);
-      let op = (z - 0.03) / 0.22; op = op < 0 ? 0 : op > 1 ? 1 : op;
+      const lon = wrap(t.lon0 + rot, t.period);
+      let op = 0;
+      if (Math.abs(lon) < 90) {
+        const z = Math.cos(t.lat * RAD) * Math.cos(lon * RAD);
+        op = (z - 0.03) / 0.22; op = op < 0 ? 0 : op > 1 ? 1 : op;
+      }
       t.lon = lon; t.op = op;
       if (op === 0) {
         if (t.lastOp !== 0 || force) { t.el.style.visibility = 'hidden'; t.el.style.opacity = '0'; t.lastOp = 0; }
@@ -145,8 +155,8 @@
   function flyTo(id) {
     const t = tileById[id]; if (!t) return;
     const goal = mqWide.matches ? 18 : 0; // a little right of centre, towards the card
-    const lon = wrap(t.lon0 + rot);
-    let delta = goal - lon;
+    const lon = wrap(t.lon0 + rot, t.period);
+    let delta = wrap(goal - lon, t.period);
     if (reduced.matches) { rot += delta; render(); return; }
     flying = { from: rot, delta, start: performance.now(), dur: 650 + Math.abs(delta) * 6 };
     speed = 0; start();
