@@ -275,6 +275,17 @@
     $('#card-title').textContent = p.t;
     const time = $('#card-date'); time.dateTime = String(p.y); time.textContent = p.y;
     $('#card-desc').textContent = p.d;
+    const cLinkWrap = $('#card-link-wrap'), cLink = $('#card-link');
+    if (cLinkWrap && cLink) {
+      if (p.u) {
+        cLink.href = p.u;
+        cLink.innerHTML = `${p.ul || 'View 3D loading model'} <span aria-hidden="true">↗</span>`;
+        cLinkWrap.hidden = false;
+      } else {
+        cLinkWrap.hidden = true;
+        cLink.removeAttribute('href');
+      }
+    }
     $('#card-product').textContent = p.p;
     $('#card-stage').textContent = p.s;
     const ratio = Math.max(1, Math.min(1.5, p.w / p.h));
